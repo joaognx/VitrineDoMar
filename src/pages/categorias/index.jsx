@@ -17,7 +17,7 @@ const categorias = {
 
 
 export default function Categoria() {
-  const { nome } = useParams();
+  const { slug } = useParams();
   const [produtos, setProdutos] = useState([]);
   const [categoriaSelecionada, setCategoriaSelecionada] = useState(""); 
   const [minPreco, setMinPreco] = useState("");
@@ -26,7 +26,7 @@ export default function Categoria() {
 
   useEffect(() => {
     setLoading(true);
-    fetch('https://api.escuelajs.co/api/v1/products')
+    fetch('https://vitrinedomar-backend.onrender.com/produtos')
       .then(res => res.json())
       .then(data => {
         setProdutos(data);
@@ -36,15 +36,15 @@ export default function Categoria() {
         setProdutos([]);
         setLoading(false);
       });
-  }, [nome]); 
+  }, [slug]); 
 
-  const chave = nome ? nome.toLowerCase() : "";
-  const nomeExibicao = categorias[chave] || nome;
+  
+  const nomeExibicao = categorias[slug] || slug ;
 
   const produtosExibidos = produtos.filter(p => {
+    console.log("Comparando:", p.category?.slug, "com", slug);
     const matchCategoria = p.category && (
-      p.category.id.toString() === nome || 
-      p.category.name.toLowerCase() === nome.toLowerCase()
+      p.category.slug === slug
     );
 
     const matchMin = minPreco === "" || p.price >= parseFloat(minPreco);
@@ -92,7 +92,7 @@ export default function Categoria() {
         
         <h1 className="titulo-categoria">{nomeExibicao}</h1>
 
-        {/* Usamos a lista que passou por todos os filtros */}
+       
         <ListaProdutos produtos={produtosExibidos} />
       </main>
       <Rodape />

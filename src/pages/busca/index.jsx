@@ -5,16 +5,21 @@ import Topo from '../../components/Topo.jsx';
 import Rodape from '../../components/Rodapé.jsx';
 import "./style.css"
 
+function removerAcentos(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 export default function PaginaBusca() {
   const { termo } = useParams(); 
   const [produtos, setProdutos] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Definimos loading como true sempre que o termo muda
     setLoading(true);
     
-    fetch('https://api.escuelajs.co/api/v1/products')
+    fetch('https://vitrinedomar-backend.onrender.com/produtos')
       .then(res => res.json())
       .then(data => {
         setProdutos(data); 
@@ -27,10 +32,17 @@ export default function PaginaBusca() {
   }, [termo]); 
 
 
-  const resultados = produtos.filter(p => 
-    p.title.toLowerCase().includes(termo.toLowerCase()) ||
-    p.category.name.toLowerCase().includes(termo.toLowerCase()) 
+  const termoNormalizado = removerAcentos(termo.toLowerCase());
+
+const resultados = produtos.filter(p => {
+  const title = removerAcentos(p.title.toLowerCase());
+  const category = removerAcentos(p.category.name.toLowerCase());
+
+  return (
+    title.includes(termoNormalizado) ||
+    category.includes(termoNormalizado)
   );
+});
 
   useEffect(() => {
     document.title = `Resultado de buscas para ${termo}`;

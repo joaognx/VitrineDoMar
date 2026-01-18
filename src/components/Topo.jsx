@@ -20,19 +20,9 @@ function Topo() {
     }
   };
 
-  const menu = [
-    { nome: "Início", link: "/" },
-    { nome: "Biquínis", link: "/categoria/biquinis" },
-    { nome: "Maiôs", link: "/categoria/maios" },
-    { nome: "Vestidos", link: "/categoria/vestidos" },
-    { nome: "Masculino", link: "/categoria/masculino" },
-    { nome: "Acessórios", link: "/categoria/acessorios" },
-    { nome: "Infantil", link: "/categoria/infantil" }
-  ];
-
 
   useEffect(() => {
-    fetch('https://api.escuelajs.co/api/v1/categories')
+    fetch('https://vitrinedomar-backend.onrender.com/categorias')
       .then(res => res.json())
       .then(data => { setCategories(data); setLoading(false); })
       .catch((() => setCategories([])))
@@ -100,7 +90,7 @@ function Topo() {
         ) : (
           categories.map((cat) => (
             <Link
-              to={`/categoria/${cat.name}`}
+              to={`/categoria/${cat.slug}`}
               key={cat.id}
               onClick={() => setMenuAberto(false)}
             >

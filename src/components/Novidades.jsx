@@ -7,7 +7,7 @@ export default function Novidades() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('https://api.escuelajs.co/api/v1/products?offset=0&limit=10')
+        fetch('https://vitrinedomar-backend.onrender.com/produtos?offset=0&limit=10')
             .then(res => res.json())
             .then(json => {
                 /*const ordenados = json.sort((a, b) => b.id - a.id);
@@ -28,7 +28,26 @@ export default function Novidades() {
         carrossel.current.scrollLeft += carrossel.current.offsetWidth;
     };
 
-    if (loading) return <div className="loading">Carregando novidades...</div>;
+    if (loading) {
+        return (
+            <div className="skeleton">
+
+                <section className="nov loading-container">
+                    <h2 className="tit-nov">CARREGANDO...</h2>
+                    <div className="skeleton-wrapper">
+                        {[1, 2, 3, 4].map((i) => (
+                            <div key={i} className="skeleton-card">
+                                <div className="skeleton-img"></div>
+                                <div className="skeleton-text"></div>
+                                <div className="skeleton-btn"></div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+            </div>
+        );
+    }
     return (
         <section className="nov">
             <h2 className="tit-nov">NOVIDADES</h2>
@@ -40,10 +59,10 @@ export default function Novidades() {
                 <ul className="novidades" ref={carrossel}>
                     {produtos.map((item) => (
                         <li key={item.id} className="itens">
-                            <img src={item.images} alt={item.title} className='teste' />
+                            <img src={item.image} alt={item.title} className='teste' />
                             <div className="overlay-nov">
                                 <h3>{item.title}</h3>
-                                <h4>R${item.price.toFixed(2)}</h4>
+                                <h4>R${item.price}</h4>
                                 <button className="btn-comprar">Comprar</button>
                             </div>
                         </li>

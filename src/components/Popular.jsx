@@ -11,10 +11,11 @@ const categorias = [
 
 export default function Popular() {
 
+  const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState([]);
   
   useEffect(() => {
-        fetch('https://api.escuelajs.co/api/v1/categories?offset=0&limit=4')
+        fetch('https://vitrinedomar-backend.onrender.com/categorias?offset=0&limit=4')
             .then(res => res.json())
             .then(json => {
                 setCategories(json)
@@ -22,6 +23,27 @@ export default function Popular() {
             })
             .catch(err => console.error("Erro ao carregar novidades:", err))
     }, [])
+
+    if (loading) {
+    return (
+      <div className="skeleton">
+       
+        <section className="nov loading-container">
+          <h2 className="tit-nov">CARREGANDO...</h2>
+          <div className="skeleton-wrapper">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="skeleton-card">
+                <div className="skeleton-img"></div>
+                <div className="skeleton-text"></div>
+                <div className="skeleton-btn"></div>
+              </div>
+            ))}
+          </div>
+        </section>
+    
+      </div>
+    );
+  }
 
   return (
     <section className="popular-section">
@@ -33,7 +55,7 @@ export default function Popular() {
             <div className="overlay">
               <h3>{item.name}</h3>
               <button className="btn-ver-mais">
-                <Link to={`/categoria/${item.name}`}>VER MAIS</Link></button>
+                <Link to={`/categoria/${item.slug}`}>VER MAIS</Link></button>
             </div>
           </article>
         ))}

@@ -38,7 +38,7 @@ const router = createBrowserRouter([
   },
 
   {
-    path: "/categoria/:nome",
+    path: "/categoria/:slug",
     element: <Categoria />
   },
 
