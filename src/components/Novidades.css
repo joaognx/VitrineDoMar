@@ -127,6 +127,20 @@
   border: none;
   background: #fff;
   cursor: pointer;
+  text-decoration: #1a365d;
+
+  color: #f4e4b7;
+}
+
+.btn-comprar:visited, 
+.btn-comprar:active, 
+.btn-comprar:focus {
+  color: black; 
+  text-decoration: none;
+}
+
+.btn-comprar:hover{
+    color: white;
 }
 
 @media (max-width: 600px) {

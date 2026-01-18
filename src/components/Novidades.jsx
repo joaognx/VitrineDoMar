@@ -1,5 +1,6 @@
 import "./Novidades.css";
 import { useRef, useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 export default function Novidades() {
     const carrossel = useRef(null);
@@ -7,12 +8,15 @@ export default function Novidades() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('https://vitrinedomar-backend.onrender.com/produtos?offset=0&limit=10')
+        fetch('https://vitrinedomar-backend.onrender.com/produtos')
             .then(res => res.json())
             .then(json => {
-                /*const ordenados = json.sort((a, b) => b.id - a.id);
-                const novidades = ordenados.slice(0, 8);*/
-                setProdutos(json)
+                const ordenados = json.sort((a, b) => {
+
+                    return new Date(b.creationAt) - new Date(a.creationAt);
+                });
+                const novidades = ordenados.slice(0, 10);
+                setProdutos(novidades)
                 setLoading(false);
             })
             .catch(err => console.error("Erro ao carregar novidades:", err))
@@ -63,7 +67,7 @@ export default function Novidades() {
                             <div className="overlay-nov">
                                 <h3>{item.title}</h3>
                                 <h4>R${item.price}</h4>
-                                <button className="btn-comprar">Comprar</button>
+                                <Link to={`/categoria/${item.category?.slug}/${item.slug}`} state={{ id: item.id }} className="btn-comprar">Comprar</Link>
                             </div>
                         </li>
                     ))}

@@ -2,7 +2,7 @@ import "./ListaProdutos.css"
 import "./CardProduto.jsx"
 import CardProduto from "./CardProduto.jsx"
 
-export default function ListaProdutos({ produtos }){
+export default function ListaProdutos({ produtos, categorias }){
 
     if(produtos.length === 0){
         return <p className="mensagem"> Nenhum produto encontrado. </p>

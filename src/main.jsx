@@ -8,6 +8,7 @@ import Contato from './pages/contato/index.jsx'
 import Privacidade from './pages/privacidade/index.jsx'
 import Categoria from './pages/categorias/index.jsx'
 import PaginaBusca from './pages/busca/index.jsx'
+import PaginaProduto from './pages/produtos/index.jsx'
 
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
@@ -45,7 +46,12 @@ const router = createBrowserRouter([
   {
     path: "/busca/:termo",
     element:  <PaginaBusca/>
-}
+  },
+
+  {
+    path: "/categoria/:slug/:prodslug",
+    element:  <PaginaProduto/>
+  }
 ]);
 
 createRoot(document.getElementById('root')).render(
