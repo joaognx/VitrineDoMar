@@ -10,7 +10,7 @@ React Router Dom: Gerenciamento de rotas (páginas de categoria, busca e detalhe
 
 CSS3: Estilização personalizada com foco em Flexbox e CSS Grid.
 
-Platzi Fake Store API (EscuelaJS): Consumo de dados reais de produtos e categorias via Fetch API. (Para ser substituída pela API própria da loja futuramente.)
+Express: Utilizada para criar a API para produtos e categorias até o momento. (disponível em outro repositório temporiariamente)
 
 Vite: Ferramenta de build e servidor de desenvolvimento rápido.
 
