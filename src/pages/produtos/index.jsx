@@ -88,14 +88,41 @@ export default function PaginaProduto() {
                 </div>
 
                 <div className="info">
-                    <span className="categoria-tag">{produto.category?.nome}</span>
+                    <span className="categoria-tag">{produto.category?.name}</span>
                     <h1>{produto.title}</h1>
                     <h2 className="preco">R$ {produto.price?.toFixed(2)}</h2>
                     <p className="pagamento">Em até 3x sem juros</p>
 
                     <div className="acoes">
                         <button className="btn-comprar-prod">Comprar Agora</button>
-                        <button className="btn-carrinho">Adicionar ao Carrinho</button>
+                        <button
+                            className="btn-carrinho"
+                            onClick={() => {
+                                const carrinhoSalvo = localStorage.getItem("carrinho");
+                                const carrinho = carrinhoSalvo ? JSON.parse(carrinhoSalvo) : [];
+
+                                const itemExistente = carrinho.find((item) => item.id === produto.id);
+
+                                if (itemExistente) {
+                                    itemExistente.quantidade += 1;
+                                } else {
+                                    carrinho.push({
+                                        id: produto.id,
+                                        title: produto.title,
+                                        price: produto.price,
+                                        image: produto.image,
+                                        quantidade: 1,
+                                    });
+                                }
+
+                                localStorage.setItem("carrinho", JSON.stringify(carrinho));
+
+                                window.dispatchEvent(new Event("carrinhoAtualizado"));
+                                window.dispatchEvent(new Event("abrirCarrinho"));
+                            }}
+                        >
+                            Adicionar ao Carrinho
+                        </button>
                     </div>
                     <div className="descricao">
                         <h3>Descrição</h3>

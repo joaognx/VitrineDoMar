@@ -1,0 +1,103 @@
+.overlay-carrinho {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 2000;
+}
+
+.carrinho-lateral {
+  position: fixed;
+  top: 0;
+  right: -420px;
+  width: 380px;
+  max-width: 90%;
+  height: 100vh;
+  background: #fff;
+  z-index: 2100;
+  padding: 24px;
+  transition: right 0.3s ease;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+  overflow-y: auto;
+}
+
+.carrinho-lateral.ativo {
+  right: 0;
+}
+
+.fechar-carrinho {
+  border: none;
+  background: transparent;
+  font-size: 32px;
+  cursor: pointer;
+  float: right;
+}
+
+.carrinho-vazio {
+  margin-top: 40px;
+  color: #666;
+}
+
+.lista-carrinho {
+  margin-top: 30px;
+}
+
+.item-carrinho {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 15px;
+}
+
+.item-carrinho img {
+  width: 85px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.info-carrinho h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.info-carrinho p {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.quantidade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantidade button {
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.remover {
+  margin-top: 8px;
+  border: none;
+  background: transparent;
+  color: #b00020;
+  cursor: pointer;
+}
+
+.rodape-carrinho {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.finalizar {
+  padding: 12px;
+  background: #1a365d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
