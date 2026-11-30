@@ -33,7 +33,7 @@ function ResultadosBusca({ termo }) {
     return () => { ativo = false; };
   }, [termo]);
 
-  if (loading) return <Esqueleto titulo="BUSCANDO..." />;
+  if (loading) return <Esqueleto titulo="Buscando…" />;
 
   const exibidos = filtrarEOrdenar(produtos, { tamanho, minPreco, maxPreco, ordem });
 
@@ -53,6 +53,7 @@ function ResultadosBusca({ termo }) {
             setMaxPreco={setMaxPreco}
             ordem={ordem}
             setOrdem={setOrdem}
+            total={exibidos.length}
           />
           <ListaProdutos produtos={exibidos} />
         </>

@@ -1,4 +1,4 @@
-.checkout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
+.checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
 .checkout-form { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .checkout-form .vm-subtitulo { margin-top: 0; }
 .checkout-login { background: #f4f7fb; padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; }
@@ -31,7 +31,7 @@
 .resumo-continuar { display: block; text-align: center; margin-top: 14px; color: var(--vm-azul); }
 
 @media (max-width: 860px) {
-  .checkout { grid-template-columns: 1fr; }
+  .checkout { grid-template-columns: minmax(0, 1fr); }
   .checkout-resumo { position: static; }
   .campo-cep, .campo-num, .campo-uf { flex: 1 1 100px; }
 }

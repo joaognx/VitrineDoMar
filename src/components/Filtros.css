@@ -1,98 +1,128 @@
+.filtros { margin-bottom: var(--esp-8); }
+
+.filtros-barra {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.filtros-total {
+  color: var(--vm-suave);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .controles {
   display: flex;
   flex-wrap: wrap;
-  gap: 100px;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
   align-items: flex-end;
-  margin-bottom: 30px;
+  gap: var(--esp-5) var(--esp-8);
+  padding: var(--esp-5) var(--esp-6);
+  background-color: #f9f9f9;
   border: 1px solid #eee;
+  border-radius: 12px;
 }
 
-.tamanhos, .filtro-preco {
+.filtro-grupo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--esp-2);
+  border: none;
+  min-width: 0;
 }
 
-.controles p {
-  margin: 0;
+.filtro-grupo label,
+.filtro-grupo legend {
   font-weight: 600;
   color: #154374;
-  font-size: 0.9rem;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  padding: 0;
+  margin-bottom: var(--esp-2);
 }
+.filtro-grupo label { margin-bottom: 0; }
 
-.controles select, 
+.controles select,
 .controles input {
-  padding: 10px;
+  height: 44px;
+  padding: 0 var(--esp-3);
   border: 1px solid #ccc;
-  border-radius: 5px;
-  outline: none;
+  border-radius: 8px;
   font-size: 1rem;
-  color: #444;
-  background-color: white;
-  transition: border-color 0.3s;
+  color: #333;
+  background-color: #fff;
+  transition: border-color 150ms var(--ease);
 }
+.controles select { min-width: 160px; }
+.controles select:focus,
+.controles input:focus { border-color: #1a365d; outline: none; box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15); }
 
-.controles select:focus, 
-.controles input:focus {
-  border-color: #1a365d;
-}
+.filtro-preco-campos { display: flex; align-items: center; gap: var(--esp-2); }
+.filtro-preco-campos input { width: 96px; }
+.filtro-preco-campos span { color: var(--vm-suave); }
 
-.filtro-preco {
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-
-.filtro-preco p:first-child {
-  width: 100%;
-  margin-bottom: 5px;
-}
-
-.filtro-preco input {
-  width: 80px;
-}
-
-.menor {
-  font-weight: normal !important;
-  text-transform: lowercase !important;
-  color: #666 !important;
-}
-
-.filtro-preco button {
-  background-color: #1a365d;
-  color: white;
+.filtros-limpar {
+  height: 44px;
+  padding: 0 var(--esp-2);
+  background: none;
   border: none;
-  padding: 10px 20px;
-  border-radius: 5px;
+  color: #154374;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
-  font-weight: bold;
-  transition: background 0.3s;
-  height: 42px;
 }
 
-.filtro-preco button:hover {
-  background-color: #2a4a7d;
+.filtros-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  height: 44px;
+  padding: 0 var(--esp-4);
+  border: 1px solid #1a365d;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a365d;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.filtros-toggle[aria-expanded="true"] { background: #f0f4f8; }
+
+.filtros-contador {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #1a365d;
+  color: #fff;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Responsividade para Celular */
+/* Desktop: mostra o total ao lado dos filtros */
+@media (min-width: 769px) {
+  .filtros { display: flex; flex-direction: column-reverse; gap: var(--esp-4); }
+  .filtros-barra { display: flex; justify-content: flex-end; }
+  .filtros-toggle { display: none; }
+}
+
 @media (max-width: 768px) {
+  .filtros { margin-bottom: var(--esp-6); }
+  .filtros-barra { display: flex; }
   .controles {
+    display: none;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
-    gap: 20px;
+    gap: var(--esp-4);
+    margin-top: var(--esp-3);
+    padding: var(--esp-4);
   }
-
-  .filtro-preco {
-    justify-content: space-between;
-  }
-
-  .filtro-preco input {
-    flex: 1; 
-    min-width: 60px;
-  }
+  .controles.aberto { display: flex; }
+  .controles select { width: 100%; }
+  .filtro-preco-campos input { flex: 1; width: auto; min-width: 0; }
+  .filtros-limpar { align-self: flex-start; }
 }

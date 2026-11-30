@@ -4,6 +4,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/auth.js'
 import { api } from '../../lib/api.js'
 import { formatarPreco, STATUS_PEDIDO } from '../../config.js'
+import RegrasSenha from '../../components/RegrasSenha.jsx'
 
 function ListaPedidos() {
   const [pedidos, setPedidos] = useState(null)
@@ -102,7 +103,8 @@ function MeusDados() {
         </div>
         <div className="vm-campo">
           <label htmlFor="ct-nova">Nova senha</label>
-          <input id="ct-nova" type="password" minLength={6} value={form.password} onChange={alterar('password')} autoComplete="new-password" />
+          <input id="ct-nova" type="password" minLength={8} value={form.password} onChange={alterar('password')} autoComplete="new-password" />
+          {form.password && <RegrasSenha senha={form.password} />}
         </div>
       </div>
       <button className="vm-btn" disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button>

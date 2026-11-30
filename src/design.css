@@ -1,0 +1,232 @@
+/* =====================================================================
+   Camada de design da Vitrine do Mar
+   Mantém as cores e a identidade (azul-marinho, bege e branco) e define
+   medidas, foco, responsividade e acessibilidade comuns a todas as páginas.
+   ===================================================================== */
+
+:root {
+  /* Escala de espaçamento (base 4px) */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --esp-10: 40px;
+  --esp-12: 48px;
+  --esp-16: 64px;
+
+  /* Largura do conteúdo e margens laterais */
+  --largura-max: 1280px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --secao: clamp(40px, 6vw, 72px);
+
+  /* Altura do topo fixo */
+  --altura-topbar: 88px;
+  --altura-menu: 48px;
+  --altura-topo: calc(var(--altura-topbar) + var(--altura-menu));
+
+  /* Movimento */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Foco */
+  --foco: 0 0 0 2px #fff, 0 0 0 4px #1a365d;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --altura-topbar: 64px;
+    --altura-menu: 0px;
+  }
+}
+
+/* ---------- Base ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--altura-topo) + 16px);
+  -webkit-tap-highlight-color: rgba(26, 54, 93, 0.12);
+}
+
+body {
+  overflow-x: clip;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+img { max-width: 100%; }
+
+button, a, input, select, textarea, label { touch-action: manipulation; }
+
+/* Campos com 16px no celular evitam o zoom automático do iPhone */
+input, select, textarea { font-size: max(16px, 1em); }
+
+/* Foco visível no teclado, sem aparecer ao clicar com o mouse */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid #1a365d;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.vm-campo input:focus-visible,
+.vm-campo select:focus-visible,
+.vm-campo textarea:focus-visible,
+.busca-input:focus-visible,
+.controles input:focus-visible,
+.controles select:focus-visible {
+  outline: none;
+}
+.carousel-container :focus-visible,
+.popular-card:focus-visible,
+.dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #1a365d;
+}
+
+/* Link "Pular para o conteúdo" (aparece só ao navegar com Tab) */
+.pular-conteudo {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 3000;
+  padding: 12px 18px;
+  background: #1a365d;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 150ms var(--ease);
+}
+.pular-conteudo:focus { transform: translateY(0); }
+.layout-conteudo:focus { outline: none; }
+
+/* Preços e números alinhados */
+.preco, .produto-preco, .nov-preco, .admin-preco, .resumo-total, .pedido-total,
+.checkout-resumo strong, .conta-pedido strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- Títulos de seção (mesmo estilo em todo o site) ---------- */
+.tit-nov,
+.titulo-secao {
+  color: #1a365d;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: var(--esp-8);
+}
+.nov-cabecalho .tit-nov { text-align: left; }
+
+/* ---------- Páginas internas (formulários, conta, admin) ---------- */
+.vm-pagina {
+  width: min(100% - 2 * var(--gutter), 1100px);
+  max-width: none;
+  padding: var(--esp-10) 0 var(--secao);
+}
+.vm-pagina-estreita { width: min(100% - 2 * var(--gutter), 480px); }
+.vm-titulo { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.2; }
+
+.vm-campo input, .vm-campo select, .vm-campo textarea {
+  min-height: 48px;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.vm-campo textarea { min-height: 96px; line-height: 1.5; }
+.vm-campo input:focus, .vm-campo select:focus, .vm-campo textarea:focus {
+  outline: none;
+  border-color: var(--vm-azul);
+  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15);
+}
+
+.vm-btn { min-height: 48px; transition: background-color 150ms var(--ease), transform 90ms var(--ease), opacity 150ms var(--ease); }
+.vm-btn:active:not(:disabled) { transform: scale(0.985); }
+.vm-btn-peq { min-height: 38px; }
+.vm-aba { min-height: 48px; }
+.vm-tamanho { min-width: 48px; height: 48px; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .vm-tamanho:not(.ativo):hover { border-color: #1a365d; }
+}
+
+/* Sacola, menu e painéis não "vazam" a rolagem para a página */
+.lista-carrinho, .menu { overscroll-behavior: contain; }
+
+/* ---------- Páginas de texto (Sobre, Trocas, Privacidade) ---------- */
+.sobre, .troca, .politica {
+  width: min(100% - 2 * var(--gutter), 72ch);
+  max-width: none;
+  margin: 0 auto;
+  padding: var(--esp-10) 0 var(--secao);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #333;
+}
+.sobre h2, .troca h2, .politica h1 {
+  color: #154374;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+  line-height: 1.2;
+  margin-bottom: var(--esp-6);
+  font-weight: 700;
+}
+.politica h2 {
+  color: #154374;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: var(--esp-8) 0 var(--esp-3);
+}
+.sobre p, .troca p, .politica p { margin-bottom: var(--esp-4); }
+.troca .alerta {
+  padding: var(--esp-3) var(--esp-4);
+  background: #fcf3cf;
+  border-left: 3px solid #154374;
+  border-radius: 4px;
+}
+.lista-troca, .politica ul { padding-left: var(--esp-6); margin: var(--esp-3) 0 var(--esp-4); }
+.lista-troca li, .politica li { margin-bottom: var(--esp-2); }
+.politica .data { margin-top: var(--esp-8); color: var(--vm-suave); font-size: 0.95rem; }
+
+/* ---------- Contato ---------- */
+.contato {
+  width: min(100% - 2 * var(--gutter), 1100px);
+  max-width: none;
+  padding: var(--esp-10) 0 var(--secao);
+}
+.contato h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
+.contato-container { gap: var(--esp-12); }
+.contato-info { font-size: 1rem; line-height: 1.6; }
+.contato-info a { color: #154374; }
+.contato-form label { font-weight: 600; font-size: 0.9rem; }
+.contato-form input, .contato-form textarea {
+  min-height: 48px;
+  padding: 12px;
+  border-radius: 8px;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.contato-form input:focus, .contato-form textarea:focus {
+  outline: none;
+  border-color: #1a365d;
+  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15);
+}
+.contato-form button { min-height: 48px; padding: 0 var(--esp-6); border-radius: 8px; align-self: flex-start; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 768px) {
+  .vm-pagina { padding-top: var(--esp-6); }
+  .contato-container { gap: var(--esp-8); }
+  .contato-form button { align-self: stretch; }
+}
+
+/* ---------- Menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

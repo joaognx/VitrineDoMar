@@ -71,6 +71,7 @@ function PaginaCategoria({ slug }) {
         setMaxPreco={setMaxPreco}
         ordem={ordem}
         setOrdem={setOrdem}
+        total={exibidos.length}
       />
 
       <ListaProdutos produtos={exibidos} />

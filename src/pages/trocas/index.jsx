@@ -50,7 +50,7 @@ export default function Trocas() {
           de cuidado descritas no produto.
         </p>
 
-        <p className="contato">
+        <p className="troca-contato">
           Caso sua solicitação esteja de acordo com nossa política, entre em
           contato com nosso suporte via WhatsApp: <strong>(99) 98457-9458</strong>,
           informando:

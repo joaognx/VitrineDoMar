@@ -14,14 +14,20 @@ A API fica no repositório [vitrinedomar-backend](https://github.com/joaognx/vit
 - **Checkout** com retirada na loja ou entrega (CEP preenche o endereço automaticamente)
   - **Pedido pelo WhatsApp**: o pedido fica salvo e abre uma mensagem pronta para a loja
   - **Pagamento online (Mercado Pago)**: Pix, cartão e boleto, aparece quando a API tem o token configurado
-- **Conta de cliente**: cadastro, login, histórico de pedidos com status, edição de dados e troca de senha
+- **Conta de cliente**: cadastro com **código de confirmação por e-mail**, regras de senha forte, "esqueci minha senha", histórico de pedidos com status, edição de dados e troca de senha
 - Formulário de contato que abre o WhatsApp com a mensagem pronta
 - Página 404, layout responsivo e skeleton loading
 
-**Para a loja (`/admin`)**
+**Para a loja (`/admin`)** (a aba aberta fica no endereço, ex.: `/admin?aba=produtos`, e os dados são recarregados a cada troca de aba)
 - **Pedidos**: lista com dados do cliente, endereço, itens e tamanhos; mudança de status; atalho para chamar o cliente no WhatsApp
 - **Produtos**: cadastrar, editar e excluir, com várias fotos (ordem ajustável) e tamanhos
 - **Categorias**: cadastrar, editar e excluir (com proteção para categorias que ainda têm produtos)
+- **Carrossel**: slides da página inicial com imagem para computador e celular, link para produto, categoria ou qualquer site, ordem e "ocultar"
+- **Admins**: tornar admin uma conta já cadastrada (pelo e-mail) e remover acessos
+
+## 🎨 Design
+- `src/design.css` concentra as medidas (espaçamentos, larguras, altura do topo), foco visível de teclado, link "Pular para o conteúdo" e o respeito a "reduzir movimento". As cores e a identidade (azul-marinho, bege e branco) não mudam.
+- Layout testado em 390px, 768px e 1440px, sem rolagem lateral.
 
 ## 🚀 Tecnologias
 React 19, React Router 7, Vite, Lucide Icons, CSS puro.

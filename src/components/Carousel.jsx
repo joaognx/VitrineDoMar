@@ -1,67 +1,108 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { API_URL } from "../config.js";
+import { linkDoSlide } from "../lib/slides.js";
 import "./Carousel.css";
 
+// Mostrado enquanto a loja não cadastra slides no painel.
+const PADRAO = [
+  { id: "padrao-1", image: "/logobege.png", titulo: "Vitrine do Mar" },
+  { id: "padrao-2", image: "/logoazul.png", titulo: "Vitrine do Mar" },
+];
+
+const INTERVALO = 5000;
+
+function Slide({ slide, ativo }) {
+  const imagem = (
+    <picture>
+      {slide.imageMobile && <source media="(max-width: 768px)" srcSet={slide.imageMobile} />}
+      <img src={slide.image} alt={slide.titulo || ""} draggable={false} />
+    </picture>
+  );
+  const link = linkDoSlide(slide);
+  const foco = ativo ? undefined : -1;
+  if (!link) return imagem;
+  if (link.externo) {
+    return <a href={link.href} target="_blank" rel="noopener noreferrer" tabIndex={foco}>{imagem}</a>;
+  }
+  return <Link to={link.href} tabIndex={foco}>{imagem}</Link>;
+}
+
 export default function Carousel() {
-  const images = [
-    "logobege.png",
-    "logoazul.png",
-    "logobege.png",
-    "logoazul.png",
-  ];
-
-  const [activeIndex, setActiveIndex] = useState(0);
-  const carouselRef = useRef(null);
-
-  
-  const scrollToSlide = (index) => {
-    if (carouselRef.current) {
-      carouselRef.current.scrollTo({
-        left: carouselRef.current.offsetWidth * index,
-        behavior: "smooth",
-      });
-      setActiveIndex(index);
-    }
-  };
-
-  const nextSlide = () => {
-    const nextIndex = (activeIndex + 1) % images.length;
-    scrollToSlide(nextIndex);
-  };
-
-  const prevSlide = () => {
-    const prevIndex = (activeIndex - 1 + images.length) % images.length;
-    scrollToSlide(prevIndex);
-  };
+  const [slides, setSlides] = useState(PADRAO);
+  const [ativo, setAtivo] = useState(0);
+  const [pausado, setPausado] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(nextSlide, 4000);
-    return () => clearInterval(interval);
-  }, [activeIndex]); 
+    fetch(`${API_URL}/slides`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((lista) => { if (Array.isArray(lista) && lista.length) setSlides(lista); })
+      .catch(() => {});
+  }, []);
+
+  const total = slides.length;
+  const ir = useCallback((i) => setAtivo(((i % total) + total) % total), [total]);
+
+  // Troca automática; pausa com o mouse em cima, com foco dentro ou se o usuário prefere menos movimento.
+  useEffect(() => {
+    if (pausado || total < 2) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => ir(ativo + 1), INTERVALO);
+    return () => clearTimeout(t);
+  }, [ativo, pausado, total, ir]);
+
+  // Arrastar com o dedo no celular.
+  const [toqueX, setToqueX] = useState(null);
+  const fimToque = (e) => {
+    if (toqueX === null) return;
+    const dx = e.changedTouches[0].clientX - toqueX;
+    if (Math.abs(dx) > 40) ir(ativo + (dx < 0 ? 1 : -1));
+    setToqueX(null);
+  };
 
   return (
-    <div className="carousel-container">
-      
-      <button className="nav-btn left" onClick={prevSlide}>❮</button>
-      <button className="nav-btn right" onClick={nextSlide}>❯</button>
-
-      <ul className="carousel" ref={carouselRef}>
-        {images.map((img, i) => (
-          <li key={i} className="img">
-            <img src={img} alt={`Slide ${i}`} />
+    <section
+      className="carousel-container"
+      aria-roledescription="carrossel"
+      aria-label="Destaques"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+      onFocus={() => setPausado(true)}
+      onBlur={() => setPausado(false)}
+      onTouchStart={(e) => setToqueX(e.touches[0].clientX)}
+      onTouchEnd={fimToque}
+    >
+      <ul className="carousel-trilho" style={{ transform: `translateX(-${ativo * 100}%)` }}>
+        {slides.map((s, i) => (
+          <li
+            key={s.id}
+            className="carousel-slide"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} de ${total}`}
+            aria-hidden={i !== ativo}
+          >
+            <Slide slide={s} ativo={i === ativo} />
           </li>
         ))}
       </ul>
 
-
-      <div className="indicators">
-        {images.map((_, i) => (
-          <div
-            key={i}
-            className={`dot ${activeIndex === i ? "active" : ""}`}
-            onClick={() => scrollToSlide(i)}
-          />
-        ))}
-      </div>
-    </div>
+      {total > 1 && (
+        <>
+          <button className="carousel-seta anterior" onClick={() => ir(ativo - 1)} aria-label="Slide anterior">❮</button>
+          <button className="carousel-seta proximo" onClick={() => ir(ativo + 1)} aria-label="Próximo slide">❯</button>
+          <div className="indicators">
+            {slides.map((s, i) => (
+              <button
+                key={s.id}
+                className={`dot ${ativo === i ? "active" : ""}`}
+                onClick={() => ir(i)}
+                aria-label={`Ir para o slide ${i + 1}`}
+                aria-current={ativo === i}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
   );
 }

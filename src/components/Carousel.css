@@ -1,116 +1,90 @@
-
 .carousel-container {
   position: relative;
-  width: 100%; 
-  max-width: 100vw; 
-  height: 300px;
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  max-height: 520px;
+  min-height: 220px;
   margin: 0 auto;
-  overflow: hidden; 
+  overflow: hidden;
+  background: #f6f1e4;
 }
 
-.carousel {
+.carousel-trilho {
   display: flex;
-  width: 100%;
   height: 100%;
-  padding: 0;
   margin: 0;
+  padding: 0;
   list-style: none;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
-  display: flex;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.img {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-}
+.carousel-slide { flex: 0 0 100%; height: 100%; }
+.carousel-slide a, .carousel-slide picture { display: block; width: 100%; height: 100%; }
+.carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
 
-.img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block; 
-}
-
-.nav-btn {
+.carousel-seta {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
-  color: white;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
-  font-size: 2rem;
-  padding: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1a365d;
+  font-size: 1.1rem;
   cursor: pointer;
   z-index: 10;
-  transition: 0.3s;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
-
-.nav-btn:hover { background:  none; color: #2e7acb; }
-.left { left: 10px; }
-.right { right: 10px; }
-
+.carousel-seta:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
+.carousel-seta.anterior { left: 16px; }
+.carousel-seta.proximo { right: 16px; }
 
 .indicators {
   position: absolute;
-  bottom: 20px;
-  left: 0; 
-  width: 100%; 
+  bottom: 14px;
+  left: 0;
+  width: 100%;
   display: flex;
-  justify-content: center; 
-  gap: 12px; 
+  justify-content: center;
+  gap: 4px;
   z-index: 15;
-  pointer-events: none;
 }
 
+/* Área de toque de 24px com a bolinha visível menor */
 .dot {
-  pointer-events: auto; 
-  width: 12px;
-  height: 12px;
-  border: 2px solid white;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
-  background-color: rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
+  position: relative;
 }
-
-.dot.active {
-  background-color: white;
-  
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
+.dot.active::after { background: #fff; transform: scale(1.15); }
 
 @media (max-width: 768px) {
-  .carousel-container {
-    height: 250px; 
-  }
+  .carousel-container { aspect-ratio: 4 / 3; max-height: 420px; }
+  .carousel-seta { width: 36px; height: 36px; font-size: 0.95rem; }
+  .carousel-seta.anterior { left: 8px; }
+  .carousel-seta.proximo { right: 8px; }
+}
 
-  .nav-btn {
-    display: flex;         
-    align-items: center;
-    justify-content: center;
-    padding: 10px 8px;    
-    font-size: 1.2rem;     
-    background: none; 
-  }
-
-  .left {
-    left: 0;
-    border-radius: 0 4px 4px 0;
-  }
-
-  .right {
-    right: 0;
-    border-radius: 4px 0 0 4px;
-  }
-
-  .indicators {
-    bottom: 10px;
-    gap: 8px;
-  }
-
-  .dot {
-    width: 8px;  
-    height: 8px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .carousel-trilho { transition: none; }
 }

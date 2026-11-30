@@ -1,145 +1,92 @@
 .card-produto {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 16px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border: 1px solid #eee;
-  position: relative;
-  overflow: hidden;
-  max-width: 280px;
-}
-
-.card-produto:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-}
-
-.card-produto img {
-  width: 100%;
-  height: 320px;
-  object-fit: cover; 
-  border-radius: 8px;
-  margin-bottom: 16px;
-  background-color: #f9f9f9;
-  transition: transform 0.3s ease;
-}
-
-.card-produto img:hover {
-  transform: scale(1.05); 
-}
-
-.card-produto h2 {
-  font-size: 0.95rem;
-  color: #333;
-  margin-bottom: 8px;
-  font-weight: 600;
-  line-height: 1.2em;
-  min-height: 3.6em; 
-  display: -webkit-box;
-  -webkit-line-clamp: 3;           
-  -webkit-box-orient: vertical;    
-  overflow: hidden;                
-  text-overflow: ellipsis;
-}
-
-.card-produto .preco {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #1a365d; 
-  margin-bottom: 16px;
-}
-
-.card-produto button {
-  background-color: #1a365d;
-  color: white;
-  border: none;
-  padding: 12px;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  width: 100%;
-}
-
-.card-produto button:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.card-produto::after {
-  content: "Ver Detalhes";
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 4px 8px;
-  font-size: 0.7rem;
-  border-radius: 4px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.card-produto:hover::after {
-  opacity: 1;
+  min-width: 0;
+  background: #fff;
 }
 
 .link-produto {
-  text-decoration: none; 
-  color: inherit; 
   display: block;
+  color: inherit;
+  text-decoration: none;
 }
 
-.link-produto:hover h2 {
-  color: #f4e4b7; 
+.card-foto {
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f4f4;
+  margin-bottom: var(--esp-3);
 }
 
-@media (max-width: 480px) {
-  .card-produto {
-    padding: 12px;
-    max-width: 100%;
-  }
-
-  .card-produto:hover {
-    transform: none;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-  }
-
-  .card-produto img {
-    height: 220px; 
-    margin-bottom: 12px;
-  }
-
-  .card-produto h2 {
-    font-size: 0.9rem;
-    min-height: 3.6em; 
-  }
-
-  .card-produto .preco {
-    font-size: 1.1rem;
-    margin-top: auto; 
-  }
-
-  .card-produto button {
-    padding: 14px 5px;
-    font-size: 0.85rem; 
-  }
-
-  .card-produto::after {
-    display: none;
-  }
-}
-.card-produto .btn-escolher {
+.card-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
-  text-align: center;
-  background-color: #1a365d;
-  color: white;
-  padding: 12px;
-  border-radius: 6px;
+  transition: transform 300ms var(--ease);
+}
+
+.card-produto h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #333;
+  min-height: 2.7em;
+  margin-bottom: var(--esp-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-produto .preco {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a365d;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-tamanhos {
+  font-size: 0.82rem;
+  color: var(--vm-suave);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+
+.card-acao { margin-top: auto; padding-top: var(--esp-3); }
+
+.btn-sacola {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  padding: 0 var(--esp-3);
+  border: 2px solid #1a365d;
+  border-radius: 8px;
+  background: #1a365d;
+  color: #fff;
+  font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
-  margin-top: auto;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), transform 90ms var(--ease);
 }
-.card-produto .btn-escolher:hover { background-color: #0f2440; }
+.btn-sacola:active { transform: scale(0.985); }
+
+@media (hover: hover) and (pointer: fine) {
+  .link-produto:hover .card-foto img { transform: scale(1.03); }
+  .link-produto:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .btn-sacola:hover { background: #0f2440; border-color: #0f2440; }
+}
+
+/* Cards da mesma linha com a mesma altura e botões alinhados */
+.card-produto { height: 100%; }
+
+@media (max-width: 480px) {
+  .card-produto h3 { font-size: 0.92rem; }
+  .card-produto .preco { font-size: 1.02rem; }
+  .btn-sacola { font-size: 0.85rem; padding: 0 var(--esp-2); }
+}

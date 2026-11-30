@@ -23,6 +23,9 @@ import Conta from './pages/conta/index.jsx'
 import Admin from './pages/admin/index.jsx'
 import NaoEncontrada from './pages/naoencontrada/index.jsx'
 
+// Camada de design (espaçamentos, foco, responsividade). Fica por último para valer sobre os demais estilos.
+import './design.css'
+
 const router = createBrowserRouter([
   {
     element: <Layout />,
