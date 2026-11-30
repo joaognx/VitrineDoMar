@@ -1,7 +1,7 @@
 // Cartões "fantasma" exibidos enquanto os produtos carregam.
-export default function Esqueleto({ titulo = 'CARREGANDO...' }) {
+export default function Esqueleto({ titulo = 'Carregando…' }) {
   return (
-    <section className="nov loading-container" aria-busy="true">
+    <section className="nov" aria-busy="true">
       <h2 className="tit-nov">{titulo}</h2>
       <div className="skeleton-wrapper">
         {[1, 2, 3, 4].map(i => (

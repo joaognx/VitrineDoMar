@@ -80,26 +80,43 @@ function DetalheProduto({ prodslug }) {
     }
 
     return (
-        <main className="conteudo-principal">
+        <main className="pagina-produto">
+            <nav className="trilha" aria-label="Você está em">
+                <ol>
+                    <li><Link to="/">Início</Link></li>
+                    {produto.category && (
+                        <li><Link to={`/categoria/${produto.category.slug}`}>{produto.category.name}</Link></li>
+                    )}
+                    <li aria-current="page">{produto.title}</li>
+                </ol>
+            </nav>
+
+            <div className="conteudo-principal">
             <div className="galeria">
                 <div className="moldura-zoom" onMouseMove={handleMouseMove}>
                     <img
                         className="principal"
                         src={listaFotos[fotoPrincipal]}
                         alt={produto.title}
+                        width="800"
+                        height="1000"
+                        fetchPriority="high"
                     />
                 </div>
 
                 {listaFotos.length > 1 && (
-                    <div className="miniaturas">
+                    <div className="miniaturas" role="group" aria-label="Fotos do produto">
                         {listaFotos.map((foto, index) => (
-                            <img
+                            <button
                                 key={index}
+                                type="button"
                                 className={fotoPrincipal === index ? "ativa" : ""}
-                                src={foto}
-                                alt={`${produto.title} – foto ${index + 1}`}
+                                aria-label={`Ver foto ${index + 1} de ${listaFotos.length}`}
+                                aria-pressed={fotoPrincipal === index}
                                 onClick={() => setFotoPrincipal(index)}
-                            />
+                            >
+                                <img src={foto} alt="" loading="lazy" decoding="async" />
+                            </button>
                         ))}
                     </div>
                 )}
@@ -117,10 +134,10 @@ function DetalheProduto({ prodslug }) {
 
                 {precisaTamanho && (
                     <div className="escolha-tamanho">
-                        <p className="rotulo">
+                        <p className="rotulo" id="rotulo-tamanho">
                             Tamanho{tamanho ? `: ${tamanho}` : ""}
                         </p>
-                        <div className="vm-tamanhos" role="radiogroup" aria-label="Tamanho">
+                        <div className="vm-tamanhos" role="radiogroup" aria-labelledby="rotulo-tamanho">
                             {produto.sizes.map(s => (
                                 <button
                                     key={s}
@@ -134,16 +151,16 @@ function DetalheProduto({ prodslug }) {
                                 </button>
                             ))}
                         </div>
-                        {avisoTamanho && <p className="aviso-tamanho">Escolha um tamanho para continuar.</p>}
+                        {avisoTamanho && <p className="aviso-tamanho" role="alert">Escolha um tamanho para continuar.</p>}
                     </div>
                 )}
 
                 <div className="escolha-quantidade">
                     <p className="rotulo">Quantidade</p>
                     <div className="quantidade-produto">
-                        <button type="button" onClick={() => setQuantidade(q => Math.max(1, q - 1))} aria-label="Diminuir">−</button>
-                        <span>{quantidade}</span>
-                        <button type="button" onClick={() => setQuantidade(q => Math.min(99, q + 1))} aria-label="Aumentar">+</button>
+                        <button type="button" onClick={() => setQuantidade(q => Math.max(1, q - 1))} aria-label="Diminuir quantidade" disabled={quantidade <= 1}>−</button>
+                        <span aria-live="polite">{quantidade}</span>
+                        <button type="button" onClick={() => setQuantidade(q => Math.min(99, q + 1))} aria-label="Aumentar quantidade">+</button>
                     </div>
                 </div>
 
@@ -165,6 +182,7 @@ function DetalheProduto({ prodslug }) {
                         <p>{produto.description}</p>
                     </div>
                 )}
+            </div>
             </div>
         </main>
     )

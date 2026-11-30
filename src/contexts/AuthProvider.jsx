@@ -33,7 +33,14 @@ export default function AuthProvider({ children }) {
     carregando,
     isAdmin: usuario?.role === 'ADMIN',
     entrar: (email, password) => api('/auth/login', { method: 'POST', body: { email, password } }).then(salvarSessao),
-    cadastrar: (dados) => api('/auth/cadastro', { method: 'POST', body: dados }).then(salvarSessao),
+    // Retorna o usuário logado, ou { verificacaoPendente, email } quando precisa confirmar o e-mail.
+    cadastrar: (dados) => api('/auth/cadastro', { method: 'POST', body: dados })
+      .then((r) => (r.token ? salvarSessao(r) : r)),
+    verificarEmail: (email, codigo) => api('/auth/verificar', { method: 'POST', body: { email, codigo } }).then(salvarSessao),
+    reenviarCodigo: (email) => api('/auth/reenviar-codigo', { method: 'POST', body: { email } }),
+    esqueciSenha: (email) => api('/auth/esqueci-senha', { method: 'POST', body: { email } }),
+    redefinirSenha: (email, codigo, password) =>
+      api('/auth/redefinir-senha', { method: 'POST', body: { email, codigo, password } }).then(salvarSessao),
     atualizar: (dados) => api('/auth/eu', { method: 'PUT', body: dados }).then((u) => { setUsuario(u); return u }),
     sair,
   }), [usuario, carregando, salvarSessao, sair])

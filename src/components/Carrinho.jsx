@@ -1,5 +1,5 @@
 import "./Carrinho.css";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCarrinho } from "../contexts/carrinho.js";
 import { formatarPreco } from "../config.js";
@@ -7,34 +7,56 @@ import { formatarPreco } from "../config.js";
 export default function Carrinho() {
   const { itens, aberto, fechar, alterarQuantidade, remover, total } = useCarrinho();
   const navigate = useNavigate();
+  const botaoFechar = useRef(null);
+  const quantidadeItens = itens.reduce((s, i) => s + i.quantidade, 0);
 
   // Fecha com Esc.
   useEffect(() => {
     if (!aberto) return;
+    // Leva o foco para dentro da sacola e devolve ao fechar.
+    const anterior = document.activeElement;
+    botaoFechar.current?.focus();
+    document.body.classList.add("no-scroll");
     const aoTeclar = (e) => { if (e.key === "Escape") fechar(); };
     window.addEventListener("keydown", aoTeclar);
-    return () => window.removeEventListener("keydown", aoTeclar);
+    return () => {
+      window.removeEventListener("keydown", aoTeclar);
+      document.body.classList.remove("no-scroll");
+      anterior?.focus?.();
+    };
   }, [aberto, fechar]);
 
   return (
     <>
       {aberto && <div className="overlay-carrinho" onClick={fechar}></div>}
 
-      <aside className={`carrinho-lateral ${aberto ? "ativo" : ""}`} aria-hidden={!aberto} aria-label="Sacola">
-        <button className="fechar-carrinho" onClick={fechar} aria-label="Fechar sacola">
-          ×
-        </button>
-
-        <h2>Sacola</h2>
+      <aside
+        className={`carrinho-lateral ${aberto ? "ativo" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-sacola"
+        aria-hidden={!aberto}
+      >
+        <div className="carrinho-topo">
+          <h2 id="titulo-sacola">
+            Sacola {quantidadeItens > 0 && <span className="carrinho-qtd">({quantidadeItens})</span>}
+          </h2>
+          <button className="fechar-carrinho" onClick={fechar} aria-label="Fechar sacola" ref={botaoFechar}>
+            ×
+          </button>
+        </div>
 
         {itens.length === 0 ? (
-          <p className="carrinho-vazio">Sua sacola está vazia.</p>
+          <div className="carrinho-vazio">
+            <p>Sua sacola está vazia.</p>
+            <button className="continuar" onClick={fechar}>Continuar comprando</button>
+          </div>
         ) : (
           <>
             <div className="lista-carrinho">
               {itens.map((item) => (
                 <div className="item-carrinho" key={item.chave}>
-                  <img src={item.image} alt={item.title} />
+                  <img src={item.image} alt="" width="85" height="106" />
 
                   <div className="info-carrinho">
                     {item.slug ? (
@@ -51,7 +73,7 @@ export default function Carrinho() {
                     <p>{formatarPreco(item.price)}</p>
 
                     <div className="quantidade">
-                      <button onClick={() => alterarQuantidade(item.chave, -1)} aria-label="Diminuir quantidade">-</button>
+                      <button onClick={() => alterarQuantidade(item.chave, -1)} aria-label="Diminuir quantidade">−</button>
                       <span>{item.quantidade}</span>
                       <button onClick={() => alterarQuantidade(item.chave, 1)} aria-label="Aumentar quantidade">+</button>
                     </div>
@@ -65,7 +87,10 @@ export default function Carrinho() {
             </div>
 
             <div className="rodape-carrinho">
-              <strong>Total: {formatarPreco(total)}</strong>
+              <div className="carrinho-total">
+                <span>Total</span>
+                <strong>{formatarPreco(total)}</strong>
+              </div>
               <button
                 className="finalizar"
                 onClick={() => {

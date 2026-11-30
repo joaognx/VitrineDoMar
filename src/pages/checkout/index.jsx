@@ -91,8 +91,9 @@ export default function Checkout() {
         return
       }
 
-      limpar()
+      // Navega antes de esvaziar a sacola, para não piscar a tela de "sacola vazia".
       navigate('/pedido/confirmado', { replace: true, state: { pedido, mensagem: mensagemWhatsAppPedido(pedido) } })
+      limpar()
     } catch (err) {
       setErro(err.message)
       setEnviando(false)

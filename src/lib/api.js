@@ -32,6 +32,7 @@ export async function api(caminho, { method = 'GET', body } = {}) {
   if (!resposta.ok) {
     const erro = new Error(dados?.error || 'Algo deu errado. Tente novamente.')
     erro.status = resposta.status
+    erro.dados = dados
     throw erro
   }
   return dados

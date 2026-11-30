@@ -13,8 +13,9 @@ export default function Layout() {
 
   return (
     <div className="layout">
+      <a href="#conteudo" className="pular-conteudo">Pular para o conteúdo</a>
       <Topo />
-      <div className="layout-conteudo">
+      <div className="layout-conteudo" id="conteudo" tabIndex={-1}>
         <Outlet />
       </div>
       <Rodape />

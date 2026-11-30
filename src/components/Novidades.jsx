@@ -5,76 +5,69 @@ import { API_URL, formatarPreco } from "../config.js";
 import { rotaProduto } from "../lib/rotas.js";
 
 export default function Novidades() {
-    const carrossel = useRef(null);
-    const [produtos, setProdutos] = useState([]);
-    const [loading, setLoading] = useState(true);
+  const trilho = useRef(null);
+  const [produtos, setProdutos] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        // A API já devolve os produtos do mais recente para o mais antigo.
-        fetch(`${API_URL}/produtos?limit=10`)
-            .then(res => res.json())
-            .then(json => setProdutos(Array.isArray(json) ? json : []))
-            .catch(err => console.error("Erro ao carregar novidades:", err))
-            .finally(() => setLoading(false))
-    }, [])
+  useEffect(() => {
+    // A API já devolve os produtos do mais recente para o mais antigo.
+    fetch(`${API_URL}/produtos?limit=10`)
+      .then(res => res.json())
+      .then(json => setProdutos(Array.isArray(json) ? json : []))
+      .catch(err => console.error("Erro ao carregar novidades:", err))
+      .finally(() => setLoading(false));
+  }, []);
 
-    const handleLeftClick = (e) => {
-        e.preventDefault();
-        carrossel.current.scrollLeft -= carrossel.current.offsetWidth;
-    };
+  // Rola um "card" por vez (as setas são alternativa ao arrastar).
+  const rolar = (direcao) => {
+    const el = trilho.current;
+    if (!el) return;
+    const card = el.querySelector("li");
+    const passo = card ? card.offsetWidth + 16 : el.offsetWidth * 0.8;
+    el.scrollBy({ left: direcao * passo * 2, behavior: "smooth" });
+  };
 
-    const handleRightClick = (e) => {
-        e.preventDefault();
-        carrossel.current.scrollLeft += carrossel.current.offsetWidth;
-    };
-
-    if (loading) {
-        return (
-            <div className="skeleton">
-
-                <section className="nov loading-container">
-                    <h2 className="tit-nov">CARREGANDO...</h2>
-                    <div className="skeleton-wrapper">
-                        {[1, 2, 3, 4].map((i) => (
-                            <div key={i} className="skeleton-card">
-                                <div className="skeleton-img"></div>
-                                <div className="skeleton-text"></div>
-                                <div className="skeleton-btn"></div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-
-            </div>
-        );
-    }
-    if (produtos.length === 0) return null;
-
+  if (loading) {
     return (
-        <section className="nov">
-            <h2 className="tit-nov">NOVIDADES</h2>
-
-            <div className="container-carrossel">
-                {/* Botão Esquerdo */}
-                <button className="seta seta-esq" onClick={handleLeftClick}>&#10094;</button>
-
-                <ul className="novidades" ref={carrossel}>
-                    {produtos.map((item) => (
-                        <li key={item.id} className="itens">
-                            <img src={item.image} alt={item.title} className='teste' />
-                            <div className="overlay-nov">
-                                <h3>{item.title}</h3>
-                                <h4>{formatarPreco(item.price)}</h4>
-                                <Link to={rotaProduto(item)} className="btn-comprar">Comprar</Link>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-
-                {/* Botão Direito */}
-                <button className="seta seta-dir" onClick={handleRightClick}>&#10095;</button>
+      <section className="nov" aria-busy="true">
+        <h2 className="tit-nov">Novidades</h2>
+        <div className="skeleton-wrapper">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="skeleton-card">
+              <div className="skeleton-img"></div>
+              <div className="skeleton-text"></div>
             </div>
-        </section>
+          ))}
+        </div>
+      </section>
     );
+  }
 
+  if (produtos.length === 0) return null;
+
+  return (
+    <section className="nov" aria-labelledby="tit-novidades">
+      <div className="nov-cabecalho">
+        <h2 className="tit-nov" id="tit-novidades">Novidades</h2>
+        <div className="nov-setas">
+          <button className="seta" onClick={() => rolar(-1)} aria-label="Ver produtos anteriores">&#10094;</button>
+          <button className="seta" onClick={() => rolar(1)} aria-label="Ver mais produtos">&#10095;</button>
+        </div>
+      </div>
+
+      <ul className="novidades" ref={trilho}>
+        {produtos.map((item) => (
+          <li key={item.id} className="itens">
+            <Link to={rotaProduto(item)} className="nov-card">
+              <div className="nov-foto">
+                <img src={item.image} alt="" loading="lazy" decoding="async" width="400" height="500" />
+              </div>
+              <h3>{item.title}</h3>
+              <span className="nov-preco">{formatarPreco(item.price)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

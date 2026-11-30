@@ -46,3 +46,31 @@
   .admin-linha-acoes { width: 100%; justify-content: flex-end; }
   .admin-barra input, .admin-barra select { max-width: none; }
 }
+
+.admin-carregando { color: var(--vm-suave); padding: 20px 0; }
+.admin-check { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; font-weight: 600; cursor: pointer; }
+.admin-check input { width: 18px; height: 18px; accent-color: var(--vm-azul); }
+.admin-passos { margin: 0 0 16px 20px; color: var(--vm-texto); line-height: 1.6; font-size: 0.95rem; }
+.admin-form-linha { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.admin-form-linha .vm-campo { min-width: 240px; }
+.admin-form-linha .vm-btn { margin-bottom: 14px; }
+.admin-admins .admin-form { margin-bottom: 28px; }
+.admin-avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--vm-bege); color: var(--vm-azul);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+}
+.admin-voce { color: var(--vm-suave); font-weight: 400; }
+.admin-ordem { display: flex; flex-direction: column; gap: 4px; }
+.admin-ordem button { width: 32px; height: 28px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; }
+.admin-ordem button:disabled { opacity: 0.3; cursor: default; }
+.admin-linha img.admin-slide-img { width: 128px; height: 48px; object-fit: cover; }
+.admin-slide.inativo { background: #fafafa; }
+.admin-slide.inativo img { opacity: 0.45; }
+.admin-oculto { color: #7a5b00 !important; font-weight: 600; }
+.admin-linha-info a { color: var(--vm-azul); }
+.admin-slide-previews { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; }
+.admin-slide-previews figure { margin: 0; }
+.admin-slide-previews img { width: 320px; max-width: 100%; aspect-ratio: 16 / 5; object-fit: cover; border-radius: 8px; display: block; background: #f3f3f3; }
+.admin-slide-previews .mobile img { width: 140px; aspect-ratio: 4 / 3; }
+.admin-slide-previews figcaption { font-size: 0.8rem; color: var(--vm-suave); margin-top: 4px; }
+.opcional { font-weight: 400; color: var(--vm-suave); }

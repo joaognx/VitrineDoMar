@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ShoppingBag, CircleUser } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { ShoppingBag, CircleUser, Menu, X, Search } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import Carrinho from "./Carrinho.jsx";
 import { useCarrinho } from "../contexts/carrinho.js";
 import { useAuth } from "../contexts/auth.js";
@@ -8,34 +8,67 @@ import { API_URL } from "../config.js";
 
 import "./Topo.css";
 
+function CampoBusca({ classe, valor, aoMudar, aoBuscar, id }) {
+  return (
+    <form
+      role="search"
+      className={`busca-form ${classe}`}
+      onSubmit={(e) => { e.preventDefault(); aoBuscar(); }}
+    >
+      <label htmlFor={id} className="sr-only">Buscar produtos</label>
+      <input
+        id={id}
+        className="busca-input"
+        type="search"
+        placeholder="O que você está buscando?"
+        value={valor}
+        onChange={(e) => aoMudar(e.target.value)}
+        enterKeyHint="search"
+        autoComplete="off"
+      />
+      <button type="submit" className="busca-botao" aria-label="Buscar">
+        <Search size={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </form>
+  );
+}
+
 export default function Topo() {
   const [menuAberto, setMenuAberto] = useState(false);
   const [busca, setBusca] = useState("");
-  const [categories, setCategories] = useState([]);
-  const { aberto: carrinhoAberto, alternar, quantidadeTotal } = useCarrinho();
+  const [categories, setCategories] = useState(null);
+  const { alternar, quantidadeTotal } = useCarrinho();
   const { usuario } = useAuth();
 
   const navigate = useNavigate();
+  const fecharMenu = () => setMenuAberto(false);
 
-  const handleBusca = (e) => {
-    if (e.key === "Enter" && busca.trim()) {
-      navigate(`/busca/${encodeURIComponent(busca.trim())}`);
-      setBusca("");
-      setMenuAberto(false);
-    }
+  const buscar = () => {
+    if (!busca.trim()) return;
+    navigate(`/busca/${encodeURIComponent(busca.trim())}`);
+    setBusca("");
+    fecharMenu();
   };
 
   useEffect(() => {
     fetch(`${API_URL}/categorias`)
       .then((res) => res.json())
-      .then(setCategories)
+      .then((lista) => setCategories(Array.isArray(lista) ? lista : []))
       .catch(() => setCategories([]));
   }, []);
 
   useEffect(() => {
     document.body.classList.toggle("no-scroll", menuAberto);
-    return () => document.body.classList.remove("no-scroll");
+    if (!menuAberto) return () => document.body.classList.remove("no-scroll");
+    const aoTeclar = (e) => { if (e.key === "Escape") setMenuAberto(false); };
+    window.addEventListener("keydown", aoTeclar);
+    return () => {
+      document.body.classList.remove("no-scroll");
+      window.removeEventListener("keydown", aoTeclar);
+    };
   }, [menuAberto]);
+
+  const rotuloSacola = quantidadeTotal === 1 ? "Sacola, 1 item" : `Sacola, ${quantidadeTotal} itens`;
 
   return (
     <>
@@ -45,82 +78,56 @@ export default function Topo() {
             <button
               className={`hamburger ${menuAberto ? "aberto" : ""}`}
               onClick={() => setMenuAberto((v) => !v)}
-              aria-label="Abrir menu"
+              aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={menuAberto}
+              aria-controls="menu-principal"
             >
-              ☰
+              {menuAberto ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
             </button>
 
-            <input
-              className="search"
-              type="text"
-              placeholder="O que você está buscando?"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              onKeyDown={handleBusca}
-            />
+            <CampoBusca classe="busca-desktop" id="busca-topo" valor={busca} aoMudar={setBusca} aoBuscar={buscar} />
           </div>
 
           <div className="foto">
-            <Link to="/" className="center" onClick={() => setMenuAberto(false)}>
-              <img src="/logospng.png" alt="Vitrine do Mar" className="logo" />
+            <Link to="/" className="center" onClick={fecharMenu} aria-label="Vitrine do Mar – página inicial">
+              <img src="/logospng.png" alt="Vitrine do Mar" className="logo" width="160" height="80" />
             </Link>
           </div>
 
           <div className="right">
-            <button
-              className={`carrinho ${carrinhoAberto ? "aberto" : ""}`}
-              onClick={alternar}
-              aria-label={`Sacola (${quantidadeTotal} itens)`}
-            >
-              <ShoppingBag size={40} color="#1a365d" strokeWidth={1.5} />
-              {quantidadeTotal > 0 && <span className="carrinho-badge">{quantidadeTotal}</span>}
+            <button className="carrinho" onClick={alternar} aria-label={rotuloSacola}>
+              <ShoppingBag size={34} color="#1a365d" strokeWidth={1.5} aria-hidden="true" />
+              {quantidadeTotal > 0 && <span className="carrinho-badge" aria-hidden="true">{quantidadeTotal}</span>}
             </button>
 
             <Link
               to={usuario ? "/conta" : "/login"}
               className="conta-link"
-              aria-label={usuario ? `Minha conta (${usuario.name})` : "Entrar"}
+              aria-label={usuario ? `Minha conta (${usuario.name})` : "Entrar ou criar conta"}
               title={usuario ? `Olá, ${usuario.name.split(" ")[0]}` : "Entrar"}
             >
-              <CircleUser size={40} color="#1a365d" strokeWidth={1.5} />
+              <CircleUser size={34} color="#1a365d" strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
         </div>
 
-        <nav className={`menu ${menuAberto ? "ativo" : ""}`}>
-          <Link to="/" onClick={() => setMenuAberto(false)}>
+        <nav id="menu-principal" className={`menu ${menuAberto ? "ativo" : ""}`} aria-label="Categorias">
+          <CampoBusca classe="busca-mobile" id="busca-menu" valor={busca} aoMudar={setBusca} aoBuscar={buscar} />
+
+          <NavLink to="/" end onClick={fecharMenu}>
             Início
-          </Link>
+          </NavLink>
 
-          {categories.length === 0
-            ? Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="menu-skeleton-line" />
-            ))
+          {categories === null
+            ? Array.from({ length: 4 }).map((_, i) => <div key={i} className="menu-skeleton-line" aria-hidden="true" />)
             : categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/categoria/${cat.slug}`}
-                onClick={() => setMenuAberto(false)}
-              >
+              <NavLink key={cat.id} to={`/categoria/${cat.slug}`} onClick={fecharMenu}>
                 {cat.name}
-              </Link>
+              </NavLink>
             ))}
-
-          <div className="search-container-mobile">
-            <input
-              className="search-mobile"
-              type="text"
-              placeholder="O que você está buscando?"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              onKeyDown={handleBusca}
-            />
-          </div>
         </nav>
 
-        {menuAberto && (
-          <div className="overlay-menu" onClick={() => setMenuAberto(false)} />
-        )}
+        {menuAberto && <div className="overlay-menu" onClick={fecharMenu} aria-hidden="true" />}
       </header>
 
       <Carrinho />

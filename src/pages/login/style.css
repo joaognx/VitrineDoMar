@@ -1,0 +1,20 @@
+.login form { display: flex; flex-direction: column; }
+.login .vm-titulo { text-align: center; }
+.campo-senha { position: relative; display: flex; }
+.campo-senha input { padding-right: 84px; }
+.campo-senha button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: none; background: none; color: var(--vm-azul); font-weight: 600; font-size: 0.85rem;
+  cursor: pointer; padding: 8px 10px; border-radius: 6px; min-height: 36px;
+}
+.campo-senha button:hover { background: #f0f4f8; }
+.link-acao {
+  background: none; border: none; padding: 4px 0; color: var(--vm-azul); font-weight: 600;
+  text-decoration: underline; cursor: pointer; font-size: 0.92rem;
+}
+.link-acao:disabled { opacity: 0.5; cursor: default; }
+.esqueci { align-self: flex-end; margin: -4px 0 16px; }
+.login-rodape { text-align: center; margin-top: 18px; }
+.login-rodape a { color: var(--vm-azul); font-weight: 600; }
+.opcional { font-weight: 400; color: var(--vm-suave); }
+.vm-codigo { font-size: 1.6rem !important; letter-spacing: 0.5em; text-align: center; font-variant-numeric: tabular-nums; }

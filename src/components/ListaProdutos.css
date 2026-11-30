@@ -1,10 +1,20 @@
-.produtos{
-    display: grid;
-    grid-template-columns: repeat (auto-fill, minmax(240px, 1fr));
-    gap: 25px;
+.produtos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--esp-8) var(--esp-5);
 }
 
-.mensagem{
-    text-align: center;
-    font-size: 1.2rem;
+.mensagem {
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--vm-suave);
+  padding: var(--esp-12) var(--esp-4);
+}
+
+@media (max-width: 1024px) {
+  .produtos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .produtos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-6) var(--esp-3); }
 }
