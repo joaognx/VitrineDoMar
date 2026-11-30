@@ -1,45 +1,27 @@
 import "./Carrinho.css";
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useCarrinho } from "../contexts/carrinho.js";
+import { formatarPreco } from "../config.js";
 
-export default function Carrinho({ aberto, fechar, itens, setItens }) {
-  function salvar(novoCarrinho) {
-    setItens(novoCarrinho);
-    localStorage.setItem("carrinho", JSON.stringify(novoCarrinho));
-  }
+export default function Carrinho() {
+  const { itens, aberto, fechar, alterarQuantidade, remover, total } = useCarrinho();
+  const navigate = useNavigate();
 
-  function aumentar(id) {
-    const novoCarrinho = itens.map((item) =>
-      item.id === id ? { ...item, quantidade: item.quantidade + 1 } : item
-    );
-
-    salvar(novoCarrinho);
-  }
-
-  function diminuir(id) {
-    const novoCarrinho = itens
-      .map((item) =>
-        item.id === id ? { ...item, quantidade: item.quantidade - 1 } : item
-      )
-      .filter((item) => item.quantidade > 0);
-
-    salvar(novoCarrinho);
-  }
-
-  function remover(id) {
-    const novoCarrinho = itens.filter((item) => item.id !== id);
-    salvar(novoCarrinho);
-  }
-
-  const total = itens.reduce(
-    (soma, item) => soma + item.price * item.quantidade,
-    0
-  );
+  // Fecha com Esc.
+  useEffect(() => {
+    if (!aberto) return;
+    const aoTeclar = (e) => { if (e.key === "Escape") fechar(); };
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [aberto, fechar]);
 
   return (
     <>
       {aberto && <div className="overlay-carrinho" onClick={fechar}></div>}
 
-      <aside className={`carrinho-lateral ${aberto ? "ativo" : ""}`}>
-        <button className="fechar-carrinho" onClick={fechar}>
+      <aside className={`carrinho-lateral ${aberto ? "ativo" : ""}`} aria-hidden={!aberto} aria-label="Sacola">
+        <button className="fechar-carrinho" onClick={fechar} aria-label="Fechar sacola">
           ×
         </button>
 
@@ -51,23 +33,30 @@ export default function Carrinho({ aberto, fechar, itens, setItens }) {
           <>
             <div className="lista-carrinho">
               {itens.map((item) => (
-                <div className="item-carrinho" key={item.id}>
+                <div className="item-carrinho" key={item.chave}>
                   <img src={item.image} alt={item.title} />
 
                   <div className="info-carrinho">
-                    <h3>{item.title}</h3>
-                    <p>R$ {item.price.toFixed(2)}</p>
+                    {item.slug ? (
+                      <Link
+                        to={item.categoriaSlug ? `/categoria/${item.categoriaSlug}/${item.slug}` : `/produto/${item.slug}`}
+                        onClick={fechar}
+                      >
+                        <h3>{item.title}</h3>
+                      </Link>
+                    ) : (
+                      <h3>{item.title}</h3>
+                    )}
+                    {item.size && <span className="tamanho-carrinho">Tamanho: {item.size}</span>}
+                    <p>{formatarPreco(item.price)}</p>
 
                     <div className="quantidade">
-                      <button onClick={() => diminuir(item.id)}>-</button>
+                      <button onClick={() => alterarQuantidade(item.chave, -1)} aria-label="Diminuir quantidade">-</button>
                       <span>{item.quantidade}</span>
-                      <button onClick={() => aumentar(item.id)}>+</button>
+                      <button onClick={() => alterarQuantidade(item.chave, 1)} aria-label="Aumentar quantidade">+</button>
                     </div>
 
-                    <button
-                      className="remover"
-                      onClick={() => remover(item.id)}
-                    >
+                    <button className="remover" onClick={() => remover(item.chave)}>
                       Remover
                     </button>
                   </div>
@@ -76,8 +65,17 @@ export default function Carrinho({ aberto, fechar, itens, setItens }) {
             </div>
 
             <div className="rodape-carrinho">
-              <strong>Total: R$ {total.toFixed(2)}</strong>
-              <button className="finalizar">Finalizar compra</button>
+              <strong>Total: {formatarPreco(total)}</strong>
+              <button
+                className="finalizar"
+                onClick={() => {
+                  fechar();
+                  navigate("/checkout");
+                }}
+              >
+                Finalizar compra
+              </button>
+              <button className="continuar" onClick={fechar}>Continuar comprando</button>
             </div>
           </>
         )}

@@ -83,3 +83,7 @@
     font-size: 16px;
   }
 }
+.contato-info a { color: inherit; }
+.contato-dica { font-size: 0.85rem; color: #666; margin-top: 20px; }
+.contato-form button { width: auto; padding: 12px 20px; font-weight: 600; background-color: #1f8f4e; }
+.contato-form button:hover { background-color: #17713d; }

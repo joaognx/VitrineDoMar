@@ -1,6 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
+
+import AuthProvider from './contexts/AuthProvider.jsx'
+import CarrinhoProvider from './contexts/CarrinhoProvider.jsx'
+import Layout from './components/Layout.jsx'
+
 import Initial from './pages/initial/index.jsx'
 import SobreNos from './pages/sobrenos/index.jsx'
 import Trocas from './pages/trocas/index.jsx'
@@ -9,53 +15,45 @@ import Privacidade from './pages/privacidade/index.jsx'
 import Categoria from './pages/categorias/index.jsx'
 import PaginaBusca from './pages/busca/index.jsx'
 import PaginaProduto from './pages/produtos/index.jsx'
-
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import Checkout from './pages/checkout/index.jsx'
+import PedidoConfirmado from './pages/pedido/Confirmado.jsx'
+import PedidoRetorno from './pages/pedido/Retorno.jsx'
+import Login from './pages/login/index.jsx'
+import Conta from './pages/conta/index.jsx'
+import Admin from './pages/admin/index.jsx'
+import NaoEncontrada from './pages/naoencontrada/index.jsx'
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: <Initial />
+    element: <Layout />,
+    errorElement: <NaoEncontrada erro />,
+    children: [
+      { path: '/', element: <Initial /> },
+      { path: '/sobre', element: <SobreNos /> },
+      { path: '/troca', element: <Trocas /> },
+      { path: '/ctt', element: <Contato /> },
+      { path: '/priv', element: <Privacidade /> },
+      { path: '/categoria/:slug', element: <Categoria /> },
+      { path: '/categoria/:slug/:prodslug', element: <PaginaProduto /> },
+      { path: '/produto/:prodslug', element: <PaginaProduto /> },
+      { path: '/busca/:termo', element: <PaginaBusca /> },
+      { path: '/checkout', element: <Checkout /> },
+      { path: '/pedido/confirmado', element: <PedidoConfirmado /> },
+      { path: '/pedido/retorno', element: <PedidoRetorno /> },
+      { path: '/login', element: <Login /> },
+      { path: '/conta', element: <Conta /> },
+      { path: '/admin', element: <Admin /> },
+      { path: '*', element: <NaoEncontrada /> },
+    ],
   },
-
-  {
-    path: "/sobre",
-    element: <SobreNos />
-  },
-
-  {
-    path: "/troca",
-    element: <Trocas />
-  },
-
-  {
-    path: "/ctt",
-    element: <Contato />
-  },
-
-  {
-    path: "/priv",
-    element: <Privacidade />
-  },
-
-  {
-    path: "/categoria/:slug",
-    element: <Categoria />
-  },
-
-  {
-    path: "/busca/:termo",
-    element:  <PaginaBusca/>
-  },
-
-  {
-    path: "/categoria/:slug/:prodslug",
-    element:  <PaginaProduto/>
-  }
-]);
+])
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <CarrinhoProvider>
+        <RouterProvider router={router} />
+      </CarrinhoProvider>
+    </AuthProvider>
   </StrictMode>,
 )

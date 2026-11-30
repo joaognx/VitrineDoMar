@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api } from '../../lib/api.js'
+import { formatarPreco, STATUS_PEDIDO } from '../../config.js'
+
+function linkWhatsCliente(telefone, codigo) {
+  let d = telefone.replace(/\D/g, '')
+  if (d.length <= 11) d = '55' + d
+  return `https://wa.me/${d}?text=${encodeURIComponent(`Olá! Aqui é da Vitrine do Mar, sobre o seu pedido #${codigo}.`)}`
+}
+
+export default function AdminPedidos() {
+  const [pedidos, setPedidos] = useState(null)
+  const [filtro, setFiltro] = useState('')
+  const [erro, setErro] = useState('')
+
+  const carregar = useCallback(() => {
+    api(`/pedidos${filtro ? `?status=${filtro}` : ''}`)
+      .then(p => { setPedidos(p); setErro('') })
+      .catch(e => setErro(e.message))
+  }, [filtro])
+
+  useEffect(() => { carregar() }, [carregar])
+
+  async function mudarStatus(id, status) {
+    try {
+      const atualizado = await api(`/pedidos/${id}/status`, { method: 'PATCH', body: { status } })
+      setPedidos(lista => lista.map(p => (p.id === id ? atualizado : p)))
+    } catch (e) {
+      alert(e.message)
+    }
+  }
+
+  return (
+    <section>
+      <div className="admin-barra">
+        <select value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Filtrar por status">
+          <option value="">Todos os pedidos</option>
+          {Object.entries(STATUS_PEDIDO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <button className="vm-btn vm-btn-sec vm-btn-peq" onClick={carregar}>Atualizar</button>
+      </div>
+
+      {erro && <div className="vm-erro">{erro}</div>}
+      {!pedidos && !erro && <p>Carregando...</p>}
+      {pedidos?.length === 0 && <p className="vm-vazio">Nenhum pedido por aqui.</p>}
+
+      <div className="admin-pedidos">
+        {pedidos?.map(p => (
+          <article key={p.id} className="vm-cartao admin-pedido">
+            <header>
+              <div>
+                <strong>#{p.codigo}</strong>
+                <small>{new Date(p.creationAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small>
+              </div>
+              <select
+                className={`vm-status ${p.status}`}
+                value={p.status}
+                onChange={e => mudarStatus(p.id, e.target.value)}
+                aria-label={`Status do pedido ${p.codigo}`}
+              >
+                {Object.entries(STATUS_PEDIDO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </header>
+
+            <div className="admin-pedido-corpo">
+              <div className="admin-cliente">
+                <strong>{p.nome}</strong>
+                <a href={linkWhatsCliente(p.telefone, p.codigo)} target="_blank" rel="noopener noreferrer">{p.telefone} (WhatsApp)</a>
+                {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
+                <span className="admin-tag">{p.metodo === 'MERCADO_PAGO' ? 'Mercado Pago' : 'WhatsApp'}</span>
+                {p.entrega === 'ENTREGA' && p.endereco ? (
+                  <address>
+                    {p.endereco.rua}, {p.endereco.numero}{p.endereco.complemento ? ` – ${p.endereco.complemento}` : ''}<br />
+                    {p.endereco.bairro} – {p.endereco.cidade}/{p.endereco.uf} – {p.endereco.cep}
+                  </address>
+                ) : (
+                  <span>Retirada na loja</span>
+                )}
+                {p.observacao && <p className="admin-obs">Obs.: {p.observacao}</p>}
+              </div>
+
+              <ul className="admin-itens">
+                {p.itens.map((i, idx) => (
+                  <li key={idx}>
+                    <img src={i.image} alt="" />
+                    <span>{i.quantidade}x {i.title}{i.size ? <strong> · {i.size}</strong> : ''}</span>
+                    <span>{formatarPreco(i.price * i.quantidade)}</span>
+                  </li>
+                ))}
+                <li className="admin-total"><span>Total</span><strong>{formatarPreco(p.total)}</strong></li>
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}

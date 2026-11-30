@@ -2,49 +2,31 @@ import { useEffect, useState } from "react";
 import { ShoppingBag, CircleUser } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Carrinho from "./Carrinho.jsx";
+import { useCarrinho } from "../contexts/carrinho.js";
+import { useAuth } from "../contexts/auth.js";
+import { API_URL } from "../config.js";
 
 import "./Topo.css";
 
 export default function Topo() {
   const [menuAberto, setMenuAberto] = useState(false);
-  const [carrinhoAberto, setCarrinhoAberto] = useState(false);
-  const [itensCarrinho, setItensCarrinho] = useState([]);
   const [busca, setBusca] = useState("");
   const [categories, setCategories] = useState([]);
+  const { aberto: carrinhoAberto, alternar, quantidadeTotal } = useCarrinho();
+  const { usuario } = useAuth();
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    function atualizarCarrinho() {
-      const carrinhoSalvo = localStorage.getItem("carrinho");
-      setItensCarrinho(carrinhoSalvo ? JSON.parse(carrinhoSalvo) : []);
-    }
-
-    function abrirCarrinho() {
-      setCarrinhoAberto(true);
-    }
-
-    atualizarCarrinho();
-
-    window.addEventListener("carrinhoAtualizado", atualizarCarrinho);
-    window.addEventListener("abrirCarrinho", abrirCarrinho);
-
-    return () => {
-      window.removeEventListener("carrinhoAtualizado", atualizarCarrinho);
-      window.removeEventListener("abrirCarrinho", abrirCarrinho);
-    };
-  }, []);
-
   const handleBusca = (e) => {
     if (e.key === "Enter" && busca.trim()) {
-      navigate(`/busca/${busca.trim()}`);
+      navigate(`/busca/${encodeURIComponent(busca.trim())}`);
       setBusca("");
       setMenuAberto(false);
     }
   };
 
   useEffect(() => {
-    fetch("https://vitrinedomar-backend.onrender.com/categorias")
+    fetch(`${API_URL}/categorias`)
       .then((res) => res.json())
       .then(setCategories)
       .catch(() => setCategories([]));
@@ -87,13 +69,19 @@ export default function Topo() {
           <div className="right">
             <button
               className={`carrinho ${carrinhoAberto ? "aberto" : ""}`}
-              onClick={() => setCarrinhoAberto((v) => !v)}
-              aria-label="Carrinho"
+              onClick={alternar}
+              aria-label={`Sacola (${quantidadeTotal} itens)`}
             >
               <ShoppingBag size={40} color="#1a365d" strokeWidth={1.5} />
+              {quantidadeTotal > 0 && <span className="carrinho-badge">{quantidadeTotal}</span>}
             </button>
 
-            <Link to="/login" aria-label="Minha conta">
+            <Link
+              to={usuario ? "/conta" : "/login"}
+              className="conta-link"
+              aria-label={usuario ? `Minha conta (${usuario.name})` : "Entrar"}
+              title={usuario ? `Olá, ${usuario.name.split(" ")[0]}` : "Entrar"}
+            >
               <CircleUser size={40} color="#1a365d" strokeWidth={1.5} />
             </Link>
           </div>
@@ -135,12 +123,7 @@ export default function Topo() {
         )}
       </header>
 
-      <Carrinho
-        aberto={carrinhoAberto}
-        fechar={() => setCarrinhoAberto(false)}
-        itens={itensCarrinho}
-        setItens={setItensCarrinho}
-      />
+      <Carrinho />
     </>
   );
 }

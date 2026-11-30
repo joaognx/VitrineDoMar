@@ -119,3 +119,11 @@
         height: 450px;
     }
 }
+.titulo-categoria {
+  text-align: center;
+  color: #1a365d;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 1.8rem;
+}

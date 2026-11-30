@@ -1,12 +1,10 @@
 import './style.css'
-import Rodapé from '../../components/Rodapé.jsx'
-import Topo from '../../components/Topo.jsx'
-import { StrictMode } from 'react'
+import { useEffect } from 'react'
 
-export default function Contato() {
+export default function SobreNos() {
+  useEffect(() => { document.title = 'Vitrine do Mar – Sobre nós' }, [])
   return (
-    <StrictMode>
-      <Topo />
+    <>
 
       <div className="sobre">
         <h2>Sobre nós</h2>
@@ -40,8 +38,6 @@ export default function Contato() {
           faça você se sentir em casa.
         </p>
       </div>
-
-      <Rodapé />
-    </StrictMode>
+    </>
   )
 }

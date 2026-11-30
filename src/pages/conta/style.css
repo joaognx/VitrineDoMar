@@ -1,0 +1,13 @@
+.conta-topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.conta-topo .vm-titulo { margin-bottom: 12px; }
+.conta-acoes { display: flex; gap: 10px; }
+.conta-pedidos { display: flex; flex-direction: column; gap: 16px; }
+.conta-pedido header, .conta-pedido footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.conta-pedido header div { display: flex; flex-direction: column; gap: 2px; }
+.conta-pedido header small, .conta-pedido footer span { color: var(--vm-suave); font-size: 0.88rem; }
+.conta-pedido ul { list-style: none; margin: 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.conta-pedido li { display: flex; align-items: center; gap: 10px; font-size: 0.93rem; }
+.conta-pedido li img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+.conta-pedido li span:nth-child(2) { flex: 1; }
+.conta-pedido footer { border-top: 1px solid var(--vm-borda); padding-top: 12px; }
+.conta-dados { max-width: 560px; }

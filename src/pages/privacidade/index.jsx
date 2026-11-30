@@ -1,12 +1,10 @@
 import './style.css'
-import Rodapé from '../../components/Rodapé.jsx'
-import Topo from '../../components/Topo.jsx'
-import { StrictMode } from 'react'
+import { useEffect } from 'react'
 
 export default function Privacidade() {
+  useEffect(() => { document.title = 'Vitrine do Mar – Política de privacidade' }, [])
     return (
-        <StrictMode>
-            <Topo />
+        <>
 
              <main className="politica">
         <h1>Política de Privacidade</h1>
@@ -65,9 +63,6 @@ export default function Privacidade() {
           Esta política é efetiva a partir de <strong>08 de janeiro de 2026</strong>.
         </p>
       </main>
-
-
-            <Rodapé />
-        </StrictMode>
+        </>
     )
 }

@@ -1,0 +1,276 @@
+import './style.css'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCarrinho } from '../../contexts/carrinho.js'
+import { useAuth } from '../../contexts/auth.js'
+import { api } from '../../lib/api.js'
+import { formatarPreco } from '../../config.js'
+import { mensagemWhatsAppPedido } from '../../lib/pedido.js'
+
+const ENDERECO_VAZIO = { cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' }
+
+function mascaraTelefone(v) {
+  const d = v.replace(/\D/g, '').slice(0, 11)
+  if (d.length <= 2) return d
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`
+  return `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`
+}
+
+function mascaraCep(v) {
+  const d = v.replace(/\D/g, '').slice(0, 8)
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d
+}
+
+export default function Checkout() {
+  const { itens, total, limpar } = useCarrinho()
+  const { usuario } = useAuth()
+  const navigate = useNavigate()
+
+  // Campos não editados (undefined) usam os dados da conta, se o cliente estiver logado.
+  const [editados, setDados] = useState({ observacao: '' })
+  const dados = {
+    nome: editados.nome ?? usuario?.name ?? '',
+    telefone: editados.telefone ?? mascaraTelefone(usuario?.phone || ''),
+    email: editados.email ?? usuario?.email ?? '',
+    observacao: editados.observacao,
+  }
+  const [entrega, setEntrega] = useState('RETIRADA')
+  const [endereco, setEndereco] = useState(ENDERECO_VAZIO)
+  const [metodo, setMetodo] = useState('WHATSAPP')
+  const [mercadoPago, setMercadoPago] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    document.title = 'Finalizar compra – Vitrine do Mar'
+    api('/pedidos/config').then(c => setMercadoPago(Boolean(c.mercadoPago))).catch(() => {})
+  }, [])
+
+  const alterar = (campo) => (e) => setDados({ ...editados, [campo]: e.target.value })
+  const alterarEnd = (campo) => (e) => setEndereco({ ...endereco, [campo]: e.target.value })
+
+  // Completa o endereço pelo CEP (ViaCEP).
+  async function buscarCep(valor) {
+    const cep = valor.replace(/\D/g, '')
+    if (cep.length !== 8) return
+    try {
+      const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
+      const j = await r.json()
+      if (j.erro) return
+      setEndereco(e => ({
+        ...e,
+        rua: j.logradouro || e.rua,
+        bairro: j.bairro || e.bairro,
+        cidade: j.localidade || e.cidade,
+        uf: j.uf || e.uf,
+      }))
+    } catch {
+      /* sem problema: o cliente preenche à mão */
+    }
+  }
+
+  async function finalizar(e) {
+    e.preventDefault()
+    setErro('')
+    setEnviando(true)
+    try {
+      const { pedido, checkoutUrl } = await api('/pedidos', {
+        method: 'POST',
+        body: {
+          ...dados,
+          entrega,
+          endereco: entrega === 'ENTREGA' ? endereco : undefined,
+          metodo,
+          itens: itens.map(i => ({ produtoId: i.id, size: i.size, quantidade: i.quantidade })),
+        },
+      })
+
+      if (metodo === 'MERCADO_PAGO' && checkoutUrl) {
+        // A sacola só é limpa quando o pagamento for aprovado (página de retorno).
+        window.location.href = checkoutUrl
+        return
+      }
+
+      limpar()
+      navigate('/pedido/confirmado', { replace: true, state: { pedido, mensagem: mensagemWhatsAppPedido(pedido) } })
+    } catch (err) {
+      setErro(err.message)
+      setEnviando(false)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  if (itens.length === 0) {
+    return (
+      <main className="vm-pagina vm-vazio">
+        <h1 className="vm-titulo">Sua sacola está vazia</h1>
+        <p>Escolha seus produtos favoritos e volte aqui para finalizar.</p>
+        <Link to="/" className="vm-btn">Ver produtos</Link>
+      </main>
+    )
+  }
+
+  return (
+    <main className="vm-pagina">
+      <h1 className="vm-titulo">Finalizar compra</h1>
+
+      <form className="checkout" onSubmit={finalizar}>
+        <div className="checkout-form">
+          {erro && <div className="vm-erro" role="alert">{erro}</div>}
+
+          {!usuario && (
+            <p className="checkout-login">
+              Já tem conta? <Link to="/login?voltar=/checkout">Entre</Link> para acompanhar seus pedidos.
+              Você também pode comprar sem cadastro.
+            </p>
+          )}
+
+          <section className="vm-cartao">
+            <h2 className="vm-subtitulo">Seus dados</h2>
+            <div className="vm-campo">
+              <label htmlFor="ck-nome">Nome completo *</label>
+              <input id="ck-nome" required value={dados.nome} onChange={alterar('nome')} autoComplete="name" />
+            </div>
+            <div className="vm-linha">
+              <div className="vm-campo">
+                <label htmlFor="ck-tel">WhatsApp / Telefone *</label>
+                <input
+                  id="ck-tel" type="tel" required inputMode="tel" placeholder="(99) 99999-9999"
+                  value={dados.telefone}
+                  onChange={e => setDados({ ...editados, telefone: mascaraTelefone(e.target.value) })}
+                  autoComplete="tel"
+                />
+              </div>
+              <div className="vm-campo">
+                <label htmlFor="ck-email">E-mail {metodo === 'MERCADO_PAGO' ? '*' : ''}</label>
+                <input
+                  id="ck-email" type="email" required={metodo === 'MERCADO_PAGO'}
+                  value={dados.email} onChange={alterar('email')} autoComplete="email"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="vm-cartao">
+            <h2 className="vm-subtitulo">Entrega</h2>
+            <div className="opcoes">
+              <label className={`opcao ${entrega === 'RETIRADA' ? 'ativa' : ''}`}>
+                <input type="radio" name="entrega" checked={entrega === 'RETIRADA'} onChange={() => setEntrega('RETIRADA')} />
+                <span>
+                  <strong>Retirar na loja</strong>
+                  <small>Avenida Manoel Matias, Bernardo do Mearim – MA</small>
+                </span>
+              </label>
+              <label className={`opcao ${entrega === 'ENTREGA' ? 'ativa' : ''}`}>
+                <input type="radio" name="entrega" checked={entrega === 'ENTREGA'} onChange={() => setEntrega('ENTREGA')} />
+                <span>
+                  <strong>Receber em casa</strong>
+                  <small>O valor do frete é combinado com a loja pelo WhatsApp</small>
+                </span>
+              </label>
+            </div>
+
+            {entrega === 'ENTREGA' && (
+              <div className="endereco">
+                <div className="vm-linha">
+                  <div className="vm-campo campo-cep">
+                    <label htmlFor="ck-cep">CEP *</label>
+                    <input
+                      id="ck-cep" required inputMode="numeric" placeholder="00000-000"
+                      value={endereco.cep}
+                      onChange={e => { const v = mascaraCep(e.target.value); setEndereco({ ...endereco, cep: v }); buscarCep(v) }}
+                      autoComplete="postal-code"
+                    />
+                  </div>
+                  <div className="vm-campo">
+                    <label htmlFor="ck-rua">Rua *</label>
+                    <input id="ck-rua" required value={endereco.rua} onChange={alterarEnd('rua')} autoComplete="address-line1" />
+                  </div>
+                </div>
+                <div className="vm-linha">
+                  <div className="vm-campo campo-num">
+                    <label htmlFor="ck-num">Número *</label>
+                    <input id="ck-num" required value={endereco.numero} onChange={alterarEnd('numero')} />
+                  </div>
+                  <div className="vm-campo">
+                    <label htmlFor="ck-comp">Complemento</label>
+                    <input id="ck-comp" value={endereco.complemento} onChange={alterarEnd('complemento')} autoComplete="address-line2" />
+                  </div>
+                </div>
+                <div className="vm-linha">
+                  <div className="vm-campo">
+                    <label htmlFor="ck-bairro">Bairro *</label>
+                    <input id="ck-bairro" required value={endereco.bairro} onChange={alterarEnd('bairro')} />
+                  </div>
+                  <div className="vm-campo">
+                    <label htmlFor="ck-cidade">Cidade *</label>
+                    <input id="ck-cidade" required value={endereco.cidade} onChange={alterarEnd('cidade')} autoComplete="address-level2" />
+                  </div>
+                  <div className="vm-campo campo-uf">
+                    <label htmlFor="ck-uf">UF *</label>
+                    <input id="ck-uf" required maxLength={2} value={endereco.uf} onChange={e => setEndereco({ ...endereco, uf: e.target.value.toUpperCase() })} autoComplete="address-level1" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="vm-campo">
+              <label htmlFor="ck-obs">Observações</label>
+              <textarea id="ck-obs" rows="2" maxLength={500} value={dados.observacao} onChange={alterar('observacao')} placeholder="Ex.: ponto de referência, horário para retirada..." />
+            </div>
+          </section>
+
+          <section className="vm-cartao">
+            <h2 className="vm-subtitulo">Pagamento</h2>
+            <div className="opcoes">
+              <label className={`opcao ${metodo === 'WHATSAPP' ? 'ativa' : ''}`}>
+                <input type="radio" name="metodo" checked={metodo === 'WHATSAPP'} onChange={() => setMetodo('WHATSAPP')} />
+                <span>
+                  <strong>Combinar pelo WhatsApp</strong>
+                  <small>Enviamos seu pedido para a loja e vocês combinam o pagamento (Pix, cartão ou dinheiro na retirada).</small>
+                </span>
+              </label>
+              {mercadoPago && (
+                <label className={`opcao ${metodo === 'MERCADO_PAGO' ? 'ativa' : ''}`}>
+                  <input type="radio" name="metodo" checked={metodo === 'MERCADO_PAGO'} onChange={() => setMetodo('MERCADO_PAGO')} />
+                  <span>
+                    <strong>Pagar agora online</strong>
+                    <small>Pix, cartão de crédito ou boleto pelo Mercado Pago, com ambiente seguro.</small>
+                  </span>
+                </label>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <aside className="checkout-resumo vm-cartao">
+          <h2 className="vm-subtitulo">Resumo</h2>
+          <ul>
+            {itens.map(i => (
+              <li key={i.chave}>
+                <img src={i.image} alt="" />
+                <div>
+                  <span className="resumo-nome">{i.title}</span>
+                  <small>{i.size ? `Tam. ${i.size} · ` : ''}{i.quantidade}x {formatarPreco(i.price)}</small>
+                </div>
+                <strong>{formatarPreco(i.price * i.quantidade)}</strong>
+              </li>
+            ))}
+          </ul>
+          <div className="resumo-linha">
+            <span>Frete</span>
+            <span>{entrega === 'RETIRADA' ? 'Grátis (retirada)' : 'A combinar'}</span>
+          </div>
+          <div className="resumo-total">
+            <span>Total</span>
+            <strong>{formatarPreco(total)}</strong>
+          </div>
+          <button type="submit" className={`vm-btn vm-btn-bloco ${metodo === 'WHATSAPP' ? 'vm-btn-whats' : ''}`} disabled={enviando}>
+            {enviando ? 'Enviando...' : metodo === 'WHATSAPP' ? 'Enviar pedido' : 'Ir para o pagamento'}
+          </button>
+          <Link to="/" className="resumo-continuar">Continuar comprando</Link>
+        </aside>
+      </form>
+    </main>
+  )
+}

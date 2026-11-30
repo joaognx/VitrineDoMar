@@ -1,0 +1,13 @@
+.pedido-final { text-align: center; }
+.pedido-final p { line-height: 1.6; margin-bottom: 24px; color: var(--vm-texto); }
+.pedido-icone {
+  width: 72px; height: 72px; border-radius: 50%; margin: 10px auto 20px; display: flex; align-items: center;
+  justify-content: center; font-size: 2.2rem; background: #e7f5ee; color: var(--vm-sucesso); font-weight: 700;
+}
+.pedido-icone-erro { background: #fdecef; color: var(--vm-erro); }
+.pedido-icone-pendente { background: #fcf3cf; color: #7a5b00; }
+.pedido-resumo { margin-top: 24px; text-align: left; }
+.pedido-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 0.95rem; }
+.pedido-total { border-top: 1px solid var(--vm-borda); margin-top: 6px; padding-top: 12px; font-size: 1.1rem; }
+.pedido-links { display: flex; justify-content: center; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+.pedido-links a { color: var(--vm-azul); font-weight: 600; }
