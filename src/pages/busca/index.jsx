@@ -1,89 +1,67 @@
 import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import ListaProdutos from '../../components/ListaProdutos.jsx';
-import Topo from '../../components/Topo.jsx';
-import Rodape from '../../components/Rodapé.jsx';
+import Esqueleto from '../../components/Esqueleto.jsx';
+import Filtros from '../../components/Filtros.jsx';
+import { API_URL } from '../../config.js';
+import { filtrarEOrdenar, tamanhosDisponiveis } from '../../lib/filtrar.js';
 import "./style.css"
 
-function removerAcentos(str) {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+export default function PaginaBusca() {
+  const { termo } = useParams();
+  return <ResultadosBusca key={termo} termo={termo} />;
 }
 
-export default function PaginaBusca() {
-  const { termo } = useParams(); 
+function ResultadosBusca({ termo }) {
   const [produtos, setProdutos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [tamanho, setTamanho] = useState("");
+  const [minPreco, setMinPreco] = useState("");
+  const [maxPreco, setMaxPreco] = useState("");
+  const [ordem, setOrdem] = useState("recentes");
 
   useEffect(() => {
-    setLoading(true);
-    
-    fetch('https://vitrinedomar-backend.onrender.com/produtos')
+    let ativo = true;
+    document.title = `Resultados para "${termo}" – Vitrine do Mar`;
+
+    fetch(`${API_URL}/produtos?q=${encodeURIComponent(termo)}`)
       .then(res => res.json())
-      .then(data => {
-        setProdutos(data); 
-        setLoading(false);
-      })
-      .catch(() => {
-        setProdutos([]);
-        setLoading(false);
-      });
-  }, [termo]); 
+      .then(data => ativo && setProdutos(Array.isArray(data) ? data : []))
+      .catch(() => ativo && setProdutos([]))
+      .finally(() => ativo && setLoading(false));
 
+    return () => { ativo = false; };
+  }, [termo]);
 
-  const termoNormalizado = removerAcentos(termo.toLowerCase());
+  if (loading) return <Esqueleto titulo="BUSCANDO..." />;
 
-const resultados = produtos.filter(p => {
-  const title = removerAcentos(p.title.toLowerCase());
-  const category = removerAcentos(p.category.name.toLowerCase());
+  const exibidos = filtrarEOrdenar(produtos, { tamanho, minPreco, maxPreco, ordem });
 
   return (
-    title.includes(termoNormalizado) ||
-    category.includes(termoNormalizado)
-  );
-});
+    <main className="container-busca">
+      <h2 className="titulo-busca">Resultados para: <span>"{termo}"</span></h2>
 
-  useEffect(() => {
-    document.title = `Resultado de buscas para ${termo}`;
-  }, [termo]); 
-
-  if (loading) {
-    return (
+      {produtos.length > 0 ? (
         <>
-          <Topo />
-          <section className="nov loading-container">
-              <h2 className="tit-nov">BUSCANDO...</h2>
-              <div className="skeleton-wrapper">
-                  {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="skeleton-card">
-                          <div className="skeleton-img"></div>
-                          <div className="skeleton-text"></div>
-                          <div className="skeleton-btn"></div>
-                      </div>
-                  ))}
-              </div>
-          </section>
+          <Filtros
+            tamanhos={tamanhosDisponiveis(produtos)}
+            tamanho={tamanho}
+            setTamanho={setTamanho}
+            minPreco={minPreco}
+            setMinPreco={setMinPreco}
+            maxPreco={maxPreco}
+            setMaxPreco={setMaxPreco}
+            ordem={ordem}
+            setOrdem={setOrdem}
+          />
+          <ListaProdutos produtos={exibidos} />
         </>
-    );
-  }
-  
-  return (
-    <>
-      <Topo />
-      <main className="container-busca">
-        <h2 className="titulo-busca">Resultados para: <span>"{termo}"</span></h2>
-        
-        {resultados.length > 0 ? (
-          <ListaProdutos produtos={resultados} />
-        ) : (
-          <div className="sem-resultados">
-            <p>Poxa, não encontramos nada para "<strong>{termo}</strong>".</p>
-            <p>Tente usar palavras mais genéricas ou verifique a ortografia.</p>
-          </div>
-        )}
-      </main>
-      <Rodape />
-    </>
+      ) : (
+        <div className="sem-resultados">
+          <p>Poxa, não encontramos nada para "<strong>{termo}</strong>".</p>
+          <p>Tente usar palavras mais genéricas ou verifique a ortografia.</p>
+        </div>
+      )}
+    </main>
   );
 }

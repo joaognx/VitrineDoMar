@@ -131,3 +131,15 @@
     display: none;
   }
 }
+.card-produto .btn-escolher {
+  display: block;
+  text-align: center;
+  background-color: #1a365d;
+  color: white;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: auto;
+}
+.card-produto .btn-escolher:hover { background-color: #0f2440; }

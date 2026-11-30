@@ -1,94 +1,79 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
-import Topo from '../../components/Topo';
-import Rodape from '../../components/Rodapé';
 import ListaProdutos from '../../components/ListaProdutos';
 import Filtros from '../../components/Filtros';
+import Esqueleto from '../../components/Esqueleto';
+import NaoEncontrada from '../naoencontrada/index.jsx';
+import { API_URL } from '../../config.js';
+import { filtrarEOrdenar, tamanhosDisponiveis } from '../../lib/filtrar.js';
 
 import './style.css';
 
-const categorias = {
-  biquinis: "Biquínis",
-  maios: "Maiôs",
-  acessorios: "Acessórios",
-  infantil: "Infantil",
-  vestidos: "Vestidos",
-  masculino: "Masculino",
-  "saidas-de-praia": "Saídas de Praia",
-};
-
 export default function Categoria() {
   const { slug } = useParams();
+  return <PaginaCategoria key={slug} slug={slug} />;
+}
 
+function PaginaCategoria({ slug }) {
+
+  const [categoria, setCategoria] = useState(null);
   const [produtos, setProdutos] = useState([]);
+  const [tamanho, setTamanho] = useState("");
   const [minPreco, setMinPreco] = useState("");
   const [maxPreco, setMaxPreco] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  const nomeExibicao = categorias[slug] || slug;
+  const [ordem, setOrdem] = useState("recentes");
+  const [estado, setEstado] = useState("carregando"); // carregando | ok | inexistente | erro
 
   useEffect(() => {
-    document.title = `Vitrine do Mar – ${nomeExibicao}`;
-    setLoading(true);
+    let ativo = true;
 
-    fetch('https://vitrinedomar-backend.onrender.com/produtos')
-      .then(res => res.json())
-      .then(setProdutos)
-      .catch(() => setProdutos([]))
-      .finally(() => setLoading(false));
-  }, [slug, nomeExibicao]);
+    Promise.all([
+      fetch(`${API_URL}/categorias/${encodeURIComponent(slug)}`),
+      fetch(`${API_URL}/produtos?categoria=${encodeURIComponent(slug)}`),
+    ])
+      .then(async ([resCat, resProd]) => {
+        if (!ativo) return;
+        if (resCat.status === 404) return setEstado("inexistente");
+        if (!resCat.ok || !resProd.ok) throw new Error();
+        const cat = await resCat.json();
+        const prods = await resProd.json();
+        if (!ativo) return;
+        setCategoria(cat);
+        setProdutos(prods);
+        setEstado("ok");
+        document.title = `Vitrine do Mar – ${cat.name}`;
+      })
+      .catch(() => ativo && setEstado("erro"));
 
-  const produtosExibidos = produtos.filter(produto => {
-    const categoriaOk = produto.category?.slug === slug;
-    const minOk = minPreco === "" || produto.price >= Number(minPreco);
-    const maxOk = maxPreco === "" || produto.price <= Number(maxPreco);
+    return () => { ativo = false; };
+  }, [slug]);
 
-    return categoriaOk && minOk && maxOk;
-  });
-
-  if (loading) {
-    return (
-      <div className="home">
-        <Topo />
-        <section className="nov loading-container">
-          <h2 className="tit-nov">CARREGANDO...</h2>
-
-          <div className="skeleton-wrapper">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="skeleton-card">
-                <div className="skeleton-img" />
-                <div className="skeleton-text" />
-                <div className="skeleton-btn" />
-              </div>
-            ))}
-          </div>
-        </section>
-        <Rodape />
-      </div>
-    );
+  if (estado === "carregando") return <Esqueleto />;
+  if (estado === "inexistente") return <NaoEncontrada />;
+  if (estado === "erro") {
+    return <p className="vm-vazio">Não foi possível carregar os produtos. Tente novamente em instantes.</p>;
   }
 
+  const exibidos = filtrarEOrdenar(produtos, { tamanho, minPreco, maxPreco, ordem });
+
   return (
-    <div className="home">
-      <Topo />
+    <main className="container-cat">
+      <h1 className="titulo-categoria">{categoria.name}</h1>
 
-      <main className="container-cat">
-        <Filtros
-          minPreco={minPreco}
-          setMinPreco={setMinPreco}
-          maxPreco={maxPreco}
-          setMaxPreco={setMaxPreco}
-        />
+      <Filtros
+        tamanhos={tamanhosDisponiveis(produtos)}
+        tamanho={tamanho}
+        setTamanho={setTamanho}
+        minPreco={minPreco}
+        setMinPreco={setMinPreco}
+        maxPreco={maxPreco}
+        setMaxPreco={setMaxPreco}
+        ordem={ordem}
+        setOrdem={setOrdem}
+      />
 
-        <h1 className="titulo-categoria">{nomeExibicao}</h1>
-
-        <ListaProdutos
-          produtos={produtosExibidos}
-        />
-      </main>
-
-      <Rodape />
-    </div>
+      <ListaProdutos produtos={exibidos} />
+    </main>
   );
 }

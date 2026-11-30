@@ -1,12 +1,10 @@
 import './style.css'
-import Rodapé from '../../components/Rodapé.jsx'
-import Topo from '../../components/Topo.jsx'
-import { StrictMode } from 'react'
+import { useEffect } from 'react'
 
 export default function Trocas() {
+  useEffect(() => { document.title = 'Vitrine do Mar – Trocas e devoluções' }, [])
   return (
-    <StrictMode>
-      <Topo />
+    <>
 
       <div className="troca">
         <h2>Trocas e Devoluções</h2>
@@ -67,8 +65,6 @@ export default function Trocas() {
           <li>Motivo da troca ou devolução</li>
         </ul>
       </div>
-
-      <Rodapé />
-    </StrictMode>
+    </>
   )
 }

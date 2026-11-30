@@ -1,26 +1,55 @@
-🌊 Vitrine do Mar - E-commerce
-A Vitrine do Mar é uma aplicação web de e-commerce em desenvolvimento com React.
+# 🌊 Vitrine do Mar – E-commerce
 
-🚀 Tecnologias
-Este projeto está sendo desenvolvido utilizando as seguintes tecnologias:
+Loja virtual da Vitrine do Mar (moda praia), feita com React + Vite.
+A API fica no repositório [vitrinedomar-backend](https://github.com/joaognx/vitrinedomar-backend).
 
-React.js: Biblioteca principal para construção da interface.
+## ✨ Funcionalidades
 
-React Router Dom: Gerenciamento de rotas (páginas de categoria, busca e detalhes).
+**Para o cliente**
+- Página inicial com carrossel, categorias populares e novidades
+- Páginas de categoria com filtro por **tamanho**, **faixa de preço** e ordenação
+- Busca por nome, categoria ou descrição (ignora acentos)
+- Página de produto com **galeria de fotos**, zoom, escolha de **tamanho** e quantidade. O link funciona direto (pode compartilhar).
+- Sacola lateral, salva no navegador, com contador no ícone
+- **Checkout** com retirada na loja ou entrega (CEP preenche o endereço automaticamente)
+  - **Pedido pelo WhatsApp**: o pedido fica salvo e abre uma mensagem pronta para a loja
+  - **Pagamento online (Mercado Pago)**: Pix, cartão e boleto, aparece quando a API tem o token configurado
+- **Conta de cliente**: cadastro, login, histórico de pedidos com status, edição de dados e troca de senha
+- Formulário de contato que abre o WhatsApp com a mensagem pronta
+- Página 404, layout responsivo e skeleton loading
 
-CSS3: Estilização personalizada com foco em Flexbox e CSS Grid.
+**Para a loja (`/admin`)**
+- **Pedidos**: lista com dados do cliente, endereço, itens e tamanhos; mudança de status; atalho para chamar o cliente no WhatsApp
+- **Produtos**: cadastrar, editar e excluir, com várias fotos (ordem ajustável) e tamanhos
+- **Categorias**: cadastrar, editar e excluir (com proteção para categorias que ainda têm produtos)
 
-Express: Utilizada para criar a API para produtos e categorias até o momento. (disponível em outro repositório temporiariamente)
+## 🚀 Tecnologias
+React 19, React Router 7, Vite, Lucide Icons, CSS puro.
 
-Vite: Ferramenta de build e servidor de desenvolvimento rápido.
+## 💻 Rodando localmente
 
-✨ Funcionalidades
-Navegação por Categorias: Menu dinâmico que carrega as categorias diretamente da API.
+```bash
+npm install
+npm run dev
+```
 
-Sistema de Busca: Barra de pesquisa funcional para encontrar produtos por título ou categoria.
+Por padrão o site usa a API publicada no Render. Para usar uma API local, crie um arquivo `.env.local`:
 
-Filtros Avançados: Barra lateral com filtros por faixa de preço (mínimo e máximo) e tamanhos. (em desenvolvimento)
+```
+VITE_API_URL=http://localhost:3000
+```
 
-Skeleton Loading: Experiência de usuário aprimorada com carregamento visual de placeholders (esqueletos) enquanto os dados são buscados.
+## ☁️ Deploy (Vercel)
+- O `vercel.json` já redireciona todas as rotas para o React (SPA).
+- Opcional: defina a variável `VITE_API_URL` no projeto da Vercel, se a API mudar de endereço.
+- Publique **primeiro o backend** novo: o site depende das rotas novas da API.
 
-Design Responsivo: Layout adaptável para dispositivos móveis, tablets e desktops.
+## 🗂️ Estrutura
+```
+src/
+  components/   Topo, Rodapé, Carrinho, CardProduto, Filtros, Layout...
+  contexts/     Login (AuthProvider) e sacola (CarrinhoProvider)
+  lib/          Cliente da API, filtros, mensagem do WhatsApp
+  pages/        Uma pasta por página (admin, checkout, conta, login, pedido...)
+  config.js     URL da API, WhatsApp da loja, tamanhos, formatação de preço
+```

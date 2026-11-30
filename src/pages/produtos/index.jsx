@@ -1,137 +1,171 @@
 import "./style.css"
-import Topo from '../../components/Topo.jsx';
-import Rodape from '../../components/Rodapé.jsx';
 import { useEffect, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { API_URL, formatarPreco } from "../../config.js";
+import { useCarrinho } from "../../contexts/carrinho.js";
+import NaoEncontrada from "../naoencontrada/index.jsx";
 
+// O key faz a página reiniciar do zero ao navegar de um produto para outro.
 export default function PaginaProduto() {
     const { prodslug } = useParams();
-    const location = useLocation();
+    return <DetalheProduto key={prodslug} prodslug={prodslug} />;
+}
+
+function DetalheProduto({ prodslug }) {
+    const navigate = useNavigate();
+    const { adicionar } = useCarrinho();
+
     const [produto, setProduto] = useState(null);
-    const [loading, setLoading] = useState(true);
-
+    const [estado, setEstado] = useState("carregando"); // carregando | ok | inexistente | erro
     const [fotoPrincipal, setFotoPrincipal] = useState(0);
+    const [tamanho, setTamanho] = useState(null);
+    const [quantidade, setQuantidade] = useState(1);
+    const [avisoTamanho, setAvisoTamanho] = useState(false);
 
-    const produtoId = location.state?.id;
-
+    // Busca pelo slug da URL: funciona ao abrir o link direto, recarregar ou compartilhar.
     useEffect(() => {
-        if (produtoId) {
-            setLoading(true);
-            fetch(`https://vitrinedomar-backend.onrender.com/produtos/${produtoId}`)
-                .then(res => res.json())
-                .then(data => {
-                    setProduto(data);
-                    setLoading(false);
-                })
-                .catch(() => setLoading(false));
-        }
-    }, [produtoId]);
+        let ativo = true;
+        fetch(`${API_URL}/produtos/slug/${encodeURIComponent(prodslug)}`)
+            .then(async res => {
+                if (!ativo) return;
+                if (res.status === 404) return setEstado("inexistente");
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                if (!ativo) return;
+                setProduto(data);
+                setEstado("ok");
+                document.title = `${data.title} – Vitrine do Mar`;
+                if (data.sizes?.length === 1) setTamanho(data.sizes[0]);
+            })
+            .catch(() => ativo && setEstado("erro"));
 
-    if (loading) {
+        return () => { ativo = false; };
+    }, [prodslug]);
+
+    if (estado === "carregando") {
         return (
-            <div className="container-produto">
-                <Topo />
-                <main className="conteudo-principal skeleton-active">
-                    <div className="galeria-skeleton"></div>
-                    <div className="info-skeleton">
-                        <div className="line s-title"></div>
-                        <div className="line s-price"></div>
-                        <div className="line s-text"></div>
-                        <div className="line s-btn"></div>
-                    </div>
-                </main>
-                <Rodape />
-            </div>
+            <main className="conteudo-principal skeleton-active" aria-busy="true">
+                <div className="galeria-skeleton"></div>
+                <div className="info-skeleton">
+                    <div className="line s-title"></div>
+                    <div className="line s-price"></div>
+                    <div className="line s-text"></div>
+                    <div className="line s-btn"></div>
+                </div>
+            </main>
         );
     }
+    if (estado === "inexistente") return <NaoEncontrada />;
+    if (estado === "erro") {
+        return <p className="vm-vazio">Não foi possível carregar o produto. Tente novamente em instantes.</p>;
+    }
 
-    if (!produto) return <div>Produto não encontrado.</div>;
-
-    const listaFotos = produto.fotos && produto.fotos.length > 0
-        ? produto.fotos
-        : [produto.image];
+    const listaFotos = produto.images?.length ? produto.images : [produto.image];
+    const precisaTamanho = produto.sizes?.length > 0;
 
     const handleMouseMove = (e) => {
         const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
-        const x = ((e.pageX - left) / width) * 100;
-        const y = ((e.pageY - top) / height) * 100;
-
-
+        const x = ((e.clientX - left) / width) * 100;
+        const y = ((e.clientY - top) / height) * 100;
         e.currentTarget.querySelector('img').style.transformOrigin = `${x}% ${y}%`;
     };
 
+    function colocarNaSacola(abrirSacola) {
+        if (precisaTamanho && !tamanho) {
+            setAvisoTamanho(true);
+            return false;
+        }
+        adicionar(produto, tamanho, quantidade, abrirSacola);
+        return true;
+    }
+
     return (
-        <div className="container-produto">
-            <Topo />
+        <main className="conteudo-principal">
+            <div className="galeria">
+                <div className="moldura-zoom" onMouseMove={handleMouseMove}>
+                    <img
+                        className="principal"
+                        src={listaFotos[fotoPrincipal]}
+                        alt={produto.title}
+                    />
+                </div>
 
-            <main className="conteudo-principal">
-                <div className="galeria">
-                    <div className="moldura-zoom" onMouseMove={handleMouseMove}>
-                        <img
-                            className="principal"
-                            src={listaFotos[fotoPrincipal]}
-                            alt={produto.title}
-                        />
-                    </div>
-
+                {listaFotos.length > 1 && (
                     <div className="miniaturas">
                         {listaFotos.map((foto, index) => (
                             <img
                                 key={index}
                                 className={fotoPrincipal === index ? "ativa" : ""}
                                 src={foto}
-                                alt={`Vista ${index + 1}`}
+                                alt={`${produto.title} – foto ${index + 1}`}
                                 onClick={() => setFotoPrincipal(index)}
                             />
                         ))}
                     </div>
+                )}
+            </div>
+
+            <div className="info">
+                {produto.category && (
+                    <Link to={`/categoria/${produto.category.slug}`} className="categoria-tag">
+                        {produto.category.name}
+                    </Link>
+                )}
+                <h1>{produto.title}</h1>
+                <h2 className="produto-preco">{formatarPreco(produto.price)}</h2>
+                <p className="pagamento">Pix, cartão ou combine pelo WhatsApp</p>
+
+                {precisaTamanho && (
+                    <div className="escolha-tamanho">
+                        <p className="rotulo">
+                            Tamanho{tamanho ? `: ${tamanho}` : ""}
+                        </p>
+                        <div className="vm-tamanhos" role="radiogroup" aria-label="Tamanho">
+                            {produto.sizes.map(s => (
+                                <button
+                                    key={s}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={tamanho === s}
+                                    className={`vm-tamanho ${tamanho === s ? "ativo" : ""}`}
+                                    onClick={() => { setTamanho(s); setAvisoTamanho(false); }}
+                                >
+                                    {s}
+                                </button>
+                            ))}
+                        </div>
+                        {avisoTamanho && <p className="aviso-tamanho">Escolha um tamanho para continuar.</p>}
+                    </div>
+                )}
+
+                <div className="escolha-quantidade">
+                    <p className="rotulo">Quantidade</p>
+                    <div className="quantidade-produto">
+                        <button type="button" onClick={() => setQuantidade(q => Math.max(1, q - 1))} aria-label="Diminuir">−</button>
+                        <span>{quantidade}</span>
+                        <button type="button" onClick={() => setQuantidade(q => Math.min(99, q + 1))} aria-label="Aumentar">+</button>
+                    </div>
                 </div>
 
-                <div className="info">
-                    <span className="categoria-tag">{produto.category?.name}</span>
-                    <h1>{produto.title}</h1>
-                    <h2 className="preco">R$ {produto.price?.toFixed(2)}</h2>
-                    <p className="pagamento">Em até 3x sem juros</p>
+                <div className="acoes">
+                    <button
+                        className="btn-comprar-prod"
+                        onClick={() => { if (colocarNaSacola(false)) navigate("/checkout"); }}
+                    >
+                        Comprar agora
+                    </button>
+                    <button className="btn-carrinho" onClick={() => colocarNaSacola(true)}>
+                        Adicionar à sacola
+                    </button>
+                </div>
 
-                    <div className="acoes">
-                        <button className="btn-comprar-prod">Comprar Agora</button>
-                        <button
-                            className="btn-carrinho"
-                            onClick={() => {
-                                const carrinhoSalvo = localStorage.getItem("carrinho");
-                                const carrinho = carrinhoSalvo ? JSON.parse(carrinhoSalvo) : [];
-
-                                const itemExistente = carrinho.find((item) => item.id === produto.id);
-
-                                if (itemExistente) {
-                                    itemExistente.quantidade += 1;
-                                } else {
-                                    carrinho.push({
-                                        id: produto.id,
-                                        title: produto.title,
-                                        price: produto.price,
-                                        image: produto.image,
-                                        quantidade: 1,
-                                    });
-                                }
-
-                                localStorage.setItem("carrinho", JSON.stringify(carrinho));
-
-                                window.dispatchEvent(new Event("carrinhoAtualizado"));
-                                window.dispatchEvent(new Event("abrirCarrinho"));
-                            }}
-                        >
-                            Adicionar ao Carrinho
-                        </button>
-                    </div>
+                {produto.description && (
                     <div className="descricao">
                         <h3>Descrição</h3>
                         <p>{produto.description}</p>
                     </div>
-                </div>
-            </main>
-
-            <Rodape />
-        </div>
+                )}
+            </div>
+        </main>
     )
 }

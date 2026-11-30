@@ -10,7 +10,7 @@
   border: 1px solid #eee;
 }
 
-.tamanhos, .preco {
+.tamanhos, .filtro-preco {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -41,19 +41,19 @@
   border-color: #1a365d;
 }
 
-.preco {
+.filtro-preco {
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
 }
 
 
-.preco p:first-child {
+.filtro-preco p:first-child {
   width: 100%;
   margin-bottom: 5px;
 }
 
-.preco input {
+.filtro-preco input {
   width: 80px;
 }
 
@@ -63,7 +63,7 @@
   color: #666 !important;
 }
 
-.preco button {
+.filtro-preco button {
   background-color: #1a365d;
   color: white;
   border: none;
@@ -75,7 +75,7 @@
   height: 42px;
 }
 
-.preco button:hover {
+.filtro-preco button:hover {
   background-color: #2a4a7d;
 }
 
@@ -87,11 +87,11 @@
     gap: 20px;
   }
 
-  .preco {
+  .filtro-preco {
     justify-content: space-between;
   }
 
-  .preco input {
+  .filtro-preco input {
     flex: 1; 
     min-width: 60px;
   }

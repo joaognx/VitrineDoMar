@@ -12,3 +12,82 @@ body{
   
 }
 
+
+/* ---------- Estilos compartilhados das páginas novas ---------- */
+:root {
+  --vm-azul: #1a365d;
+  --vm-azul-escuro: #0f2440;
+  --vm-bege: #f4e4b7;
+  --vm-borda: #e0e0e0;
+  --vm-texto: #333;
+  --vm-suave: #666;
+  --vm-erro: #b00020;
+  --vm-sucesso: #1e7b4f;
+}
+
+body { width: 100%; overflow-x: hidden; color: var(--vm-texto); }
+
+.layout { min-height: 100vh; display: flex; flex-direction: column; }
+.layout-conteudo { flex: 1; }
+
+.vm-pagina { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+.vm-pagina-estreita { max-width: 520px; }
+.vm-titulo { color: var(--vm-azul); font-size: 1.8rem; margin-bottom: 24px; }
+.vm-subtitulo { color: var(--vm-azul); font-size: 1.15rem; margin: 24px 0 12px; }
+
+.vm-cartao { border: 1px solid var(--vm-borda); border-radius: 12px; padding: 20px; background: #fff; }
+
+.vm-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; flex: 1; min-width: 0; }
+.vm-campo label { font-size: 0.9rem; font-weight: 600; color: var(--vm-texto); }
+.vm-campo input, .vm-campo select, .vm-campo textarea {
+  padding: 11px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; background: #fff; width: 100%;
+}
+.vm-campo input:focus, .vm-campo select:focus, .vm-campo textarea:focus {
+  outline: 2px solid var(--vm-azul); outline-offset: 0; border-color: var(--vm-azul);
+}
+.vm-linha { display: flex; gap: 12px; flex-wrap: wrap; }
+.vm-ajuda { font-size: 0.82rem; color: var(--vm-suave); }
+
+.vm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+  border: 2px solid var(--vm-azul); background: var(--vm-azul); color: #fff; text-decoration: none;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+.vm-btn:hover { background: var(--vm-azul-escuro); }
+.vm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.vm-btn-sec { background: transparent; color: var(--vm-azul); }
+.vm-btn-sec:hover { background: #f0f4f8; }
+.vm-btn-whats { background: #1f8f4e; border-color: #1f8f4e; }
+.vm-btn-whats:hover { background: #17713d; }
+.vm-btn-perigo { background: transparent; color: var(--vm-erro); border-color: var(--vm-erro); }
+.vm-btn-perigo:hover { background: #fdecef; }
+.vm-btn-peq { padding: 7px 12px; font-size: 0.88rem; border-width: 1px; }
+.vm-btn-bloco { width: 100%; }
+
+.vm-erro { background: #fdecef; color: var(--vm-erro); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.95rem; }
+.vm-ok { background: #e7f5ee; color: var(--vm-sucesso); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.95rem; }
+
+.vm-abas { display: flex; gap: 4px; border-bottom: 1px solid var(--vm-borda); margin-bottom: 24px; overflow-x: auto; }
+.vm-aba {
+  padding: 12px 18px; border: none; background: none; cursor: pointer; font-size: 1rem; color: var(--vm-suave);
+  border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap;
+}
+.vm-aba.ativa { color: var(--vm-azul); border-bottom-color: var(--vm-azul); font-weight: 700; }
+
+.vm-tamanhos { display: flex; flex-wrap: wrap; gap: 8px; }
+.vm-tamanho {
+  min-width: 46px; height: 46px; padding: 0 12px; border: 1px solid #bbb; border-radius: 8px; background: #fff;
+  font-weight: 600; cursor: pointer; font-size: 0.95rem;
+}
+.vm-tamanho.ativo { background: var(--vm-azul); color: #fff; border-color: var(--vm-azul); }
+
+.vm-status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #eef1f5; color: var(--vm-azul); }
+.vm-status.PAGO, .vm-status.ENTREGUE { background: #e7f5ee; color: var(--vm-sucesso); }
+.vm-status.CANCELADO { background: #fdecef; color: var(--vm-erro); }
+.vm-status.ENVIADO, .vm-status.EM_PREPARO { background: #fcf3cf; color: #7a5b00; }
+
+.vm-vazio { text-align: center; padding: 50px 20px; color: var(--vm-suave); }
+.vm-vazio .vm-btn { margin-top: 18px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

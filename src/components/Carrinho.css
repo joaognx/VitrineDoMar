@@ -101,3 +101,9 @@
   border-radius: 8px;
   cursor: pointer;
 }
+.info-carrinho a { color: inherit; text-decoration: none; }
+.info-carrinho a:hover h3 { text-decoration: underline; }
+.tamanho-carrinho { display: block; font-size: 0.85rem; color: #666; margin-bottom: 6px; }
+.finalizar { font-size: 1rem; font-weight: 600; padding: 14px; }
+.finalizar:hover { background: #0f2440; }
+.continuar { background: none; border: none; color: #1a365d; cursor: pointer; text-decoration: underline; padding: 6px; }

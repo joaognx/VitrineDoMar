@@ -212,3 +212,12 @@ body {
   }
 }
 
+
+/* Contador de itens na sacola */
+.carrinho { position: relative; background: none; border: none; cursor: pointer; }
+.carrinho-badge {
+  position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 999px; background: #1a365d; color: #fff; font-size: 0.72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+}
+.conta-link { display: flex; align-items: center; }
