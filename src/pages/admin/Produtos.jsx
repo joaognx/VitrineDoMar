@@ -1,51 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ImagePlus } from 'lucide-react'
-import { api, enviarImagem } from '../../lib/api.js'
-import { reduzirImagem } from '../../lib/imagem.js'
+import { useEffect, useMemo, useState } from 'react'
+import { api } from '../../lib/api.js'
+import EnvioFotos from './EnvioFotos.jsx'
 import { formatarPreco, TAMANHOS } from '../../config.js'
 import { rotuloTamanho } from './comum.js'
 
 const VAZIO = { title: '', price: '', description: '', categoryId: '', images: [], sizes: [], ativo: true }
-
-// Envio de fotos: escolher do computador/celular ou arrastar. As fotos são reduzidas antes de subir.
-function EnvioFotos({ aoEnviar }) {
-  const entrada = useRef(null)
-  const [enviando, setEnviando] = useState(0)
-  const [erro, setErro] = useState('')
-  const [arrastando, setArrastando] = useState(false)
-
-  async function processar(arquivos) {
-    setErro('')
-    const lista = [...arquivos].filter((a) => a.type.startsWith('image/'))
-    if (!lista.length) return setErro('Escolha arquivos de imagem.')
-    setEnviando(lista.length)
-    for (const arquivo of lista) {
-      try {
-        aoEnviar(await enviarImagem(await reduzirImagem(arquivo)))
-      } catch (e) {
-        setErro(`${arquivo.name}: ${e.message}`)
-      }
-      setEnviando((n) => n - 1)
-    }
-  }
-
-  return (
-    <div
-      className={`envio-fotos ${arrastando ? 'arrastando' : ''}`}
-      onDragOver={(e) => { e.preventDefault(); setArrastando(true) }}
-      onDragLeave={() => setArrastando(false)}
-      onDrop={(e) => { e.preventDefault(); setArrastando(false); processar(e.dataTransfer.files) }}
-    >
-      <input ref={entrada} type="file" accept="image/*" multiple hidden onChange={(e) => { processar(e.target.files); e.target.value = '' }} />
-      <button type="button" className="vm-btn vm-btn-sec vm-btn-peq" onClick={() => entrada.current?.click()} disabled={enviando > 0}>
-        <ImagePlus size={18} aria-hidden="true" />
-        {enviando > 0 ? `Enviando ${enviando} foto(s)…` : 'Enviar fotos'}
-      </button>
-      <span className="vm-ajuda">ou arraste as fotos para cá</span>
-      {erro && <span className="envio-erro" role="alert">{erro}</span>}
-    </div>
-  )
-}
 
 function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
   const [form, setForm] = useState(inicial
@@ -58,7 +17,6 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
   const [salvando, setSalvando] = useState(false)
 
   const alterar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
-  const alterarFoto = (i, valor) => setForm({ ...form, images: form.images.map((f, idx) => (idx === i ? valor : f)) })
   const removerFoto = (i) => setForm({ ...form, images: form.images.filter((_, idx) => idx !== i) })
   const moverFoto = (i, d) => {
     const imgs = [...form.images]
@@ -87,6 +45,12 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
     }
     if (!inicial && controlar) {
       corpo.estoqueInicial = Object.fromEntries((form.sizes.length ? form.sizes : ['']).map(s => [s, Number(inicialQtd[s]) || 0]))
+      // Estoque zerado = produto entra no site como "Esgotado"
+      if (Object.values(corpo.estoqueInicial).every(q => q === 0) &&
+          !confirm('Todas as quantidades estão em 0, então o produto vai aparecer como "Esgotado" no site.\n\nQuer salvar assim mesmo? (Para corrigir, preencha as quantidades ou desmarque "Controlar estoque".)')) {
+        setSalvando(false)
+        return
+      }
     }
     try {
       const salvo = inicial
@@ -139,22 +103,39 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
       </div>
 
       <div className="vm-campo">
-        <label>Fotos (links das imagens) *</label>
+        <span className="campo-foto-rotulo">Fotos *</span>
         <span className="vm-ajuda">A primeira foto é a capa. Use as setas para mudar a ordem.</span>
         <EnvioFotos aoEnviar={(url) => setForm(f => ({ ...f, images: [...f.images.filter(Boolean), url] }))} />
-        {form.images.length === 0 && <p className="vm-ajuda">Nenhuma foto ainda.</p>}
-        {form.images.map((foto, i) => (
-          <div key={i} className="admin-foto">
-            {foto ? <img src={foto} alt="" /> : <div className="admin-foto-vazia" />}
-            <input value={foto} placeholder="https://..." onChange={e => alterarFoto(i, e.target.value)} aria-label={`Foto ${i + 1}`} />
-            <button type="button" onClick={() => moverFoto(i, -1)} disabled={i === 0} aria-label="Mover para cima">↑</button>
-            <button type="button" onClick={() => moverFoto(i, 1)} disabled={i === form.images.length - 1} aria-label="Mover para baixo">↓</button>
-            <button type="button" onClick={() => removerFoto(i)} aria-label="Remover foto">×</button>
+        {form.images.filter(Boolean).length === 0 && <p className="vm-ajuda">Nenhuma foto ainda.</p>}
+        <ul className="fotos-grade">
+          {form.images.map((foto, i) => foto && (
+            <li key={`${foto}-${i}`} className="foto-item">
+              <img src={foto} alt={`Foto ${i + 1}`} />
+              {i === 0 && <span className="foto-capa">Capa</span>}
+              <div className="foto-acoes">
+                <button type="button" onClick={() => moverFoto(i, -1)} disabled={i === 0} aria-label={`Mover foto ${i + 1} para a esquerda`}>←</button>
+                <button type="button" onClick={() => moverFoto(i, 1)} disabled={i === form.images.length - 1} aria-label={`Mover foto ${i + 1} para a direita`}>→</button>
+                <button type="button" onClick={() => removerFoto(i)} aria-label={`Remover foto ${i + 1}`} className="foto-remover">×</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <details className="fotos-link">
+          <summary>Usar um link de imagem</summary>
+          <div className="fotos-link-campo">
+            <input
+              placeholder="https://..."
+              aria-label="Link da imagem"
+              onKeyDown={e => {
+                if (e.key !== 'Enter') return
+                e.preventDefault()
+                const url = e.currentTarget.value.trim()
+                if (url) { setForm(f => ({ ...f, images: [...f.images.filter(Boolean), url] })); e.currentTarget.value = '' }
+              }}
+            />
+            <span className="vm-ajuda">Cole o link e aperte Enter.</span>
           </div>
-        ))}
-        <button type="button" className="vm-btn vm-btn-sec vm-btn-peq admin-add-foto" onClick={() => setForm({ ...form, images: [...form.images, ''] })}>
-          + Colar link de foto
-        </button>
+        </details>
       </div>
 
       {!inicial && (
@@ -165,6 +146,8 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
             Controlar estoque deste produto
           </label>
           {controlar ? (
+            <>
+            <span className="vm-ajuda">Quantas peças você tem agora de cada tamanho.</span>
             <div className="estoque-qtds">
               {(form.sizes.length ? form.sizes : ['']).map(s => (
                 <label key={s} className="estoque-qtd">
@@ -173,6 +156,7 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
                 </label>
               ))}
             </div>
+            </>
           ) : (
             <p className="vm-ajuda">Sem controle, o produto aparece sempre disponível no site.</p>
           )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api.js'
 import { linkDoSlide } from '../../lib/slides.js'
+import CampoFoto from './CampoFoto.jsx'
 
 const TIPOS = [
   { id: 'NENHUM', nome: 'Sem link' },
@@ -25,6 +26,7 @@ function FormSlide({ inicial, produtos, categorias, aoSalvar, aoCancelar }) {
   async function salvar(e) {
     e.preventDefault()
     setErro('')
+    if (!form.image) return setErro('Envie a foto do slide.')
     setSalvando(true)
     try {
       const salvo = inicial
@@ -42,22 +44,16 @@ function FormSlide({ inicial, produtos, categorias, aoSalvar, aoCancelar }) {
       <h2 className="vm-subtitulo">{inicial ? 'Editar slide' : 'Novo slide'}</h2>
       {erro && <div className="vm-erro" role="alert">{erro}</div>}
 
-      <div className="vm-campo">
-        <label htmlFor="sl-img">Imagem para computador (link) *</label>
-        <input id="sl-img" required placeholder="https://..." value={form.image} onChange={alterar('image')} />
-        <span className="vm-ajuda">Formato largo, de preferência 1920 × 600 px.</span>
-      </div>
-      <div className="vm-campo">
-        <label htmlFor="sl-img-m">Imagem para celular (link) <span className="opcional">(opcional)</span></label>
-        <input id="sl-img-m" placeholder="https://..." value={form.imageMobile} onChange={alterar('imageMobile')} />
-        <span className="vm-ajuda">Formato mais quadrado, por exemplo 800 × 600 px. Sem ela, o celular usa a imagem de computador.</span>
-      </div>
-      {form.image && (
-        <div className="admin-slide-previews">
-          <figure><img src={form.image} alt="" /><figcaption>Computador</figcaption></figure>
-          {form.imageMobile && <figure className="mobile"><img src={form.imageMobile} alt="" /><figcaption>Celular</figcaption></figure>}
-        </div>
-      )}
+      <CampoFoto
+        id="sl-img" rotulo="Foto para computador" obrigatorio proporcao="16 / 5" largura={360} ladoMaximo={1920}
+        ajuda="Formato largo, de preferência 1920 × 600 px."
+        valor={form.image} aoMudar={(url) => setForm(f => ({ ...f, image: url }))}
+      />
+      <CampoFoto
+        id="sl-img-m" rotulo="Foto para celular" proporcao="4 / 3" largura={160} ladoMaximo={1200}
+        ajuda="Mais quadrada, por exemplo 800 × 600 px. Sem ela, o celular usa a foto de computador."
+        valor={form.imageMobile} aoMudar={(url) => setForm(f => ({ ...f, imageMobile: url }))}
+      />
       <div className="vm-campo">
         <label htmlFor="sl-titulo">Descrição da imagem <span className="opcional">(para acessibilidade)</span></label>
         <input id="sl-titulo" placeholder="Ex.: Coleção Verão 2027" value={form.titulo} onChange={alterar('titulo')} maxLength={120} />
