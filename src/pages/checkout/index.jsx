@@ -107,7 +107,7 @@ export default function Checkout() {
 
       if (metodo === 'PIX') {
         setConcluido(true)
-        navigate(`/pedido/${pedido.id}/pagamento`, { replace: true, state: { pedido, mensagem: mensagemWhatsAppPedido(pedido) } })
+        navigate(`/pedido/${pedido.id}/pagamento?t=${pedido.acesso || ''}`, { replace: true, state: { pedido, mensagem: mensagemWhatsAppPedido(pedido) } })
         limpar()
         return
       }

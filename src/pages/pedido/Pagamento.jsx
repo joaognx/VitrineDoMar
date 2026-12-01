@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api.js'
 import { formatarPreco } from '../../config.js'
 import { useAuth } from '../../contexts/auth.js'
@@ -12,6 +12,9 @@ import './style.css'
 // Funciona também ao recarregar ou abrir pelo link do e-mail.
 export default function PedidoPagamento() {
   const { id } = useParams()
+  // Código secreto do pedido (vem no link do e-mail e da tela de compra)
+  const [params] = useSearchParams()
+  const acesso = params.get('t') || ''
   const { state } = useLocation()
   const { usuario } = useAuth()
   const loja = useLoja()
@@ -22,7 +25,7 @@ export default function PedidoPagamento() {
     let ativo = true
     let timer
     let primeira = true
-    const carregar = () => api(`/pedidos/${id}/pagamento`, { silencioso: !primeira })
+    const carregar = () => api(`/pedidos/${id}/pagamento${acesso ? `?t=${encodeURIComponent(acesso)}` : ''}`, { silencioso: !primeira })
       .then((d) => {
         if (!ativo) return
         primeira = false
@@ -33,7 +36,7 @@ export default function PedidoPagamento() {
       .catch((e) => ativo && setErro(e.status === 404 ? '404' : e.message))
     carregar()
     return () => { ativo = false; clearTimeout(timer) }
-  }, [id])
+  }, [id, acesso])
 
   useEffect(() => { document.title = `Pagamento do pedido – ${loja.nome}` }, [loja.nome])
 

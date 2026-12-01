@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './auth.js'
-import { api, lerToken, guardarToken, limparToken } from '../lib/api.js'
+import { api, lerToken, guardarToken, limparToken, tokenLembrado } from '../lib/api.js'
 
 export default function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
@@ -48,7 +48,15 @@ export default function AuthProvider({ children }) {
     esqueciSenha: (email) => api('/auth/esqueci-senha', { method: 'POST', body: { email } }),
     redefinirSenha: (email, codigo, password, lembrar) =>
       api('/auth/redefinir-senha', { method: 'POST', body: { email, codigo, password, lembrar } }).then((r) => salvarSessao(r, lembrar)),
-    atualizar: (dados) => api('/auth/eu', { method: 'PUT', body: dados }).then((u) => { setUsuario(u); return u }),
+    // Ao trocar a senha, os outros aparelhos saem e este recebe um novo acesso
+    atualizar: (dados) => {
+      const lembrar = tokenLembrado()
+      return api('/auth/eu', { method: 'PUT', body: { ...dados, lembrar } }).then(({ token, ...u }) => {
+        if (token) guardarToken(token, lembrar)
+        setUsuario(u)
+        return u
+      })
+    },
     sair,
   }), [usuario, carregando, salvarSessao, sair])
 

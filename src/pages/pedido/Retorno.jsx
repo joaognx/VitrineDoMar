@@ -21,6 +21,7 @@ export default function PedidoRetorno() {
   const ip = { pedido: params.get('order_nsu'), transacao: params.get('transaction_nsu'), slug: params.get('slug') }
   const paymentId = params.get('payment_id') || params.get('collection_id')
   const pedidoId = infinitePay ? ip.pedido : params.get('external_reference')
+  const acesso = params.get('t') || ''
   const statusMP = params.get('status') || params.get('collection_status')
   // Quando o cliente volta sem pagar, o Mercado Pago manda payment_id=null; a InfinitePay não manda transação.
   const pagamentoIniciado = infinitePay ? Boolean(ip.pedido && ip.transacao && ip.slug) : Boolean(paymentId && paymentId !== 'null')
@@ -32,13 +33,13 @@ export default function PedidoRetorno() {
       ? api(`/pagamentos/infinitepay/confirmar?${new URLSearchParams({ order_nsu: ip.pedido, transaction_nsu: ip.transacao, slug: ip.slug })}`)
       : pagamentoIniciado
         ? api(`/pagamentos/confirmar?payment_id=${encodeURIComponent(paymentId)}`)
-        : pedidoId ? api(`/pedidos/${encodeURIComponent(pedidoId)}/resumo`) : Promise.reject()
+        : pedidoId ? api(`/pedidos/${encodeURIComponent(pedidoId)}/resumo?t=${encodeURIComponent(acesso)}`) : Promise.reject()
 
     consulta
       .then(setPedido)
       .catch(() => setPedido(null))
       .finally(() => setCarregando(false))
-  }, [paymentId, pedidoId, pagamentoIniciado, infinitePay, ip.pedido, ip.transacao, ip.slug])
+  }, [paymentId, pedidoId, acesso, pagamentoIniciado, infinitePay, ip.pedido, ip.transacao, ip.slug])
 
   const status = pedido?.status || (infinitePay ? 'AGUARDANDO_PAGAMENTO' : statusMP === 'approved' ? 'PAGO' : statusMP === 'rejected' ? 'CANCELADO' : 'AGUARDANDO_PAGAMENTO')
 

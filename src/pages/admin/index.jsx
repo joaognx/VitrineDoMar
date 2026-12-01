@@ -1,6 +1,9 @@
 import './style.css'
 import { useEffect } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import {
+  LayoutDashboard, ClipboardList, Store, Shirt, Boxes, Truck, Tags, Home, FileText, Settings, Users, ShieldCheck,
+} from 'lucide-react'
 import { useAuth } from '../../contexts/auth.js'
 import AdminResumo from './Resumo.jsx'
 import AdminPedidos from './Pedidos.jsx'
@@ -15,20 +18,30 @@ import AdminAdmins from './Admins.jsx'
 import AdminLoja from './Loja.jsx'
 import AdminTextos from './Textos.jsx'
 
-const ABAS = [
-  { id: 'resumo', nome: 'Resumo', Componente: AdminResumo },
-  { id: 'pedidos', nome: 'Pedidos', Componente: AdminPedidos },
-  { id: 'vender', nome: 'Vender na loja', Componente: AdminVender },
-  { id: 'produtos', nome: 'Produtos', Componente: AdminProdutos },
-  { id: 'estoque', nome: 'Estoque', Componente: AdminEstoque },
-  { id: 'compras', nome: 'Compras', Componente: AdminCompras },
-  { id: 'categorias', nome: 'Categorias', Componente: AdminCategorias },
-  { id: 'inicio', nome: 'Página inicial', Componente: AdminPaginaInicial },
-  { id: 'textos', nome: 'Textos', Componente: AdminTextos },
-  { id: 'clientes', nome: 'Clientes', Componente: AdminClientes },
-  { id: 'admins', nome: 'Admins', Componente: AdminAdmins },
-  { id: 'loja', nome: 'Dados da loja', Componente: AdminLoja },
+// Menu do painel, em grupos
+const GRUPOS = [
+  { nome: 'Vendas', itens: [
+    { id: 'resumo', nome: 'Resumo', Icone: LayoutDashboard, Componente: AdminResumo },
+    { id: 'pedidos', nome: 'Pedidos', Icone: ClipboardList, Componente: AdminPedidos },
+    { id: 'vender', nome: 'Vender na loja', Icone: Store, Componente: AdminVender },
+  ] },
+  { nome: 'Catálogo', itens: [
+    { id: 'produtos', nome: 'Produtos', Icone: Shirt, Componente: AdminProdutos },
+    { id: 'estoque', nome: 'Estoque', Icone: Boxes, Componente: AdminEstoque },
+    { id: 'compras', nome: 'Compras', Icone: Truck, Componente: AdminCompras },
+    { id: 'categorias', nome: 'Categorias', Icone: Tags, Componente: AdminCategorias },
+  ] },
+  { nome: 'Loja', itens: [
+    { id: 'inicio', nome: 'Página inicial', Icone: Home, Componente: AdminPaginaInicial },
+    { id: 'textos', nome: 'Textos', Icone: FileText, Componente: AdminTextos },
+    { id: 'loja', nome: 'Dados da loja', Icone: Settings, Componente: AdminLoja },
+  ] },
+  { nome: 'Pessoas', itens: [
+    { id: 'clientes', nome: 'Clientes', Icone: Users, Componente: AdminClientes },
+    { id: 'admins', nome: 'Administradores', Icone: ShieldCheck, Componente: AdminAdmins },
+  ] },
 ]
+const ABAS = GRUPOS.flatMap((g) => g.itens)
 
 export default function Admin() {
   const { usuario, carregando, isAdmin } = useAuth()
@@ -56,30 +69,51 @@ export default function Admin() {
   const { Componente } = aba
 
   return (
-    <main className="vm-pagina admin">
-      <h1 className="vm-titulo">Painel da loja</h1>
+    <main className="admin-painel">
+      <aside className="admin-menu" aria-label="Menu do painel">
+        <p className="admin-menu-titulo">Painel da loja</p>
+        <nav>
+          {GRUPOS.map((g) => (
+            <div key={g.nome} className="admin-menu-grupo">
+              <span className="admin-menu-grupo-nome">{g.nome}</span>
+              <ul>
+                {g.itens.map((item) => {
+                  const Icone = item.Icone
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`admin-menu-item ${aba.id === item.id ? 'ativo' : ''}`}
+                        aria-current={aba.id === item.id ? 'page' : undefined}
+                        onClick={() => irPara(item.id)}
+                      >
+                        <Icone size={18} aria-hidden="true" />
+                        {item.nome}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
 
-      <label className="admin-seletor">
-        <span className="sr-only">Seção do painel</span>
-        <select value={aba.id} onChange={(e) => irPara(e.target.value)}>
-          {ABAS.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
-        </select>
-      </label>
-
-      <nav className="vm-abas admin-abas" aria-label="Seções do painel">
-        {ABAS.map(a => (
-          <button
-            key={a.id}
-            className={`vm-aba ${aba.id === a.id ? 'ativa' : ''}`}
-            aria-current={aba.id === a.id ? 'page' : undefined}
-            onClick={() => irPara(a.id)}
-          >
-            {a.nome}
-          </button>
-        ))}
-      </nav>
-      {/* key: cada troca de aba monta a seção de novo e busca os dados atualizados */}
-      <Componente key={aba.id} irPara={irPara} />
+      <div className="admin-conteudo">
+        <label className="admin-seletor">
+          <span className="admin-menu-titulo">Painel da loja</span>
+          <select value={aba.id} onChange={(e) => irPara(e.target.value)} aria-label="Seção do painel">
+            {GRUPOS.map((g) => (
+              <optgroup key={g.nome} label={g.nome}>
+                {g.itens.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <h1 className="admin-secao-titulo">{aba.nome}</h1>
+        {/* key: cada troca de seção monta de novo e busca os dados atualizados */}
+        <Componente key={aba.id} irPara={irPara} />
+      </div>
     </main>
   )
 }

@@ -11,6 +11,11 @@ export function lerToken() {
   }
 }
 
+// O login atual foi feito com "Manter conectado"?
+export function tokenLembrado() {
+  try { return Boolean(localStorage.getItem(TOKEN_KEY)) } catch { return false }
+}
+
 export function guardarToken(token, lembrar) {
   try {
     limparToken()
