@@ -1,68 +1,77 @@
 import './style.css'
 import { useEffect } from 'react'
+import { useLoja, enderecoCompleto } from '../../contexts/loja.js'
 
 export default function Privacidade() {
-  useEffect(() => { document.title = 'Vitrine do Mar – Política de privacidade' }, [])
-    return (
-        <>
+  const loja = useLoja()
+  useEffect(() => { document.title = `Política de privacidade – ${loja.nome}` }, [loja.nome])
 
-             <main className="politica">
-        <h1>Política de Privacidade</h1>
+  const controlador = loja.razaoSocial || loja.nome
+  const doc = loja.documento ? ` (${loja.documento.replace(/\D/g, '').length > 11 ? 'CNPJ' : 'CPF'} ${loja.documento})` : ''
 
-        <p>
-          A sua privacidade é importante para nós. É política da <strong>Vitrine do Mar</strong> respeitar
-          a sua privacidade em relação a qualquer informação sua que possamos coletar no site
-          Vitrine do Mar, e em outros sites que possuímos e operamos.
-        </p>
+  return (
+    <main className="politica">
+      <h1>Política de Privacidade</h1>
 
-        <p>
-          Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer
-          um serviço. Fazemos isso por meios justos e legais, com o seu conhecimento e consentimento.
-          Também informamos por que estamos coletando e como essas informações serão utilizadas.
-        </p>
+      <p>
+        Esta política explica como a <strong>{controlador}</strong>{doc}, com endereço em {enderecoCompleto(loja)},
+        trata os seus dados pessoais no site {loja.nome}, de acordo com a Lei Geral de Proteção de Dados
+        (Lei nº 13.709/2018 – LGPD).
+      </p>
 
-        <p>
-          Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço
-          solicitado. Quando armazenamos dados, protegemos dentro de meios comercialmente aceitáveis
-          para evitar perdas, roubos ou acessos não autorizados.
-        </p>
+      <h2>Quais dados coletamos</h2>
+      <ul>
+        <li><strong>Cadastro:</strong> nome, e-mail, telefone (opcional) e senha. A senha é guardada de forma criptografada; nem nós conseguimos lê-la.</li>
+        <li><strong>Pedidos:</strong> nome, telefone, e-mail, endereço de entrega (quando escolhida), produtos comprados e observações.</li>
+        <li><strong>Pagamento online:</strong> os dados do cartão ou do Pix são informados diretamente ao Mercado Pago. Não temos acesso a eles.</li>
+        <li><strong>No seu navegador:</strong> guardamos a sacola de compras e a sua sessão de login no armazenamento local do navegador. Não usamos cookies de publicidade nem ferramentas de rastreamento.</li>
+      </ul>
 
-        <p>
-          Não compartilhamos informações de identificação pessoal publicamente ou com terceiros,
-          exceto quando exigido por lei.
-        </p>
+      <h2>Para que usamos</h2>
+      <ul>
+        <li>Processar, entregar e dar suporte aos seus pedidos (execução de contrato).</li>
+        <li>Enviar e-mails sobre a sua conta e os seus pedidos, como o código de confirmação e as atualizações de status.</li>
+        <li>Cumprir obrigações legais e fiscais.</li>
+        <li>Responder às suas mensagens e solicitações.</li>
+      </ul>
+      <p>Não vendemos nem alugamos os seus dados.</p>
 
-        <h2>Links Externos</h2>
-        <p>
-          Nosso site pode conter links para sites externos que não são operados por nós. Não temos
-          controle sobre o conteúdo e práticas desses sites e não podemos assumir responsabilidade
-          por suas políticas de privacidade.
-        </p>
+      <h2>Com quem compartilhamos</h2>
+      <p>
+        Usamos prestadores de serviço que tratam dados apenas para operar o site: hospedagem (Render e Vercel),
+        banco de dados (MongoDB Atlas), envio de e-mails (Brevo) e, quando você escolhe pagar online, o Mercado Pago.
+        Alguns desses serviços armazenam dados fora do Brasil, com garantias de segurança compatíveis com a LGPD.
+        Quando você fala com a gente pelo WhatsApp, a conversa também segue as regras do próprio WhatsApp.
+      </p>
 
-        <h2>Publicidade e Cookies</h2>
-        <p>
-          Utilizamos cookies para melhorar sua experiência. Alguns serviços de publicidade podem
-          usar cookies para exibir anúncios mais relevantes, sempre respeitando sua privacidade.
-        </p>
+      <h2>Por quanto tempo guardamos</h2>
+      <p>
+        Os dados de cadastro ficam guardados enquanto a sua conta existir. Os dados de pedidos são mantidos pelo
+        prazo exigido pela legislação fiscal (em geral, 5 anos) e depois são excluídos.
+      </p>
 
-        <h2>Compromisso do Usuário</h2>
-        <ul>
-          <li>Não praticar atividades ilegais ou contrárias à boa-fé.</li>
-          <li>Não divulgar conteúdo ofensivo, discriminatório ou ilegal.</li>
-          <li>Não causar danos aos sistemas da Vitrine do Mar ou de terceiros.</li>
-        </ul>
+      <h2>Seus direitos</h2>
+      <p>
+        Você pode, a qualquer momento, pedir para confirmar, acessar, corrigir, levar para outro fornecedor
+        (portabilidade) ou excluir os seus dados, além de revogar consentimentos, conforme o artigo 18 da LGPD.
+        É só escrever para <strong>{loja.email}</strong>. Seus dados de cadastro também podem ser alterados em
+        Minha conta.
+      </p>
 
-        <h2>Contato</h2>
-        <p>
-          Caso deseje exercer seus direitos ou esclarecer dúvidas sobre o tratamento de dados,
-          entre em contato pelo e-mail:
-          <strong> vitrinedomar@gmail.com</strong>
-        </p>
+      <h2>Segurança</h2>
+      <p>
+        O site usa conexão criptografada (HTTPS), as senhas são armazenadas com criptografia e o acesso à
+        administração é restrito e protegido.
+      </p>
 
-        <p className="data">
-          Esta política é efetiva a partir de <strong>08 de janeiro de 2026</strong>.
-        </p>
-      </main>
-        </>
-    )
+      <h2>Alterações</h2>
+      <p>
+        Esta política pode ser atualizada. A versão em vigor é sempre a publicada nesta página.
+      </p>
+
+      <p className="data">
+        Esta política é válida a partir de <strong>1º de dezembro de 2026</strong>.
+      </p>
+    </main>
+  )
 }

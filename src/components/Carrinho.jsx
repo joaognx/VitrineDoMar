@@ -22,7 +22,9 @@ export default function Carrinho() {
     return () => {
       window.removeEventListener("keydown", aoTeclar);
       document.body.classList.remove("no-scroll");
-      anterior?.focus?.();
+      // Se o botão que abriu a sacola ficou desabilitado, devolve o foco ao ícone da sacola
+      if (anterior && !anterior.disabled && anterior.isConnected) anterior.focus();
+      else document.querySelector(".carrinho")?.focus();
     };
   }, [aberto, fechar]);
 

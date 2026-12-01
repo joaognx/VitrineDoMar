@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../lib/api.js'
-import { formatarPreco, STATUS_PEDIDO } from '../../config.js'
+import { formatarPreco, STATUS_PEDIDO, METODOS_PAGAMENTO } from '../../config.js'
 
 function linkWhatsCliente(telefone, codigo) {
   let d = telefone.replace(/\D/g, '')
@@ -11,13 +11,17 @@ function linkWhatsCliente(telefone, codigo) {
 export default function AdminPedidos() {
   const [pedidos, setPedidos] = useState(null)
   const [filtro, setFiltro] = useState('')
+  const [origem, setOrigem] = useState('')
   const [erro, setErro] = useState('')
 
   const carregar = useCallback(() => {
-    api(`/pedidos${filtro ? `?status=${filtro}` : ''}`)
+    const q = new URLSearchParams()
+    if (filtro) q.set('status', filtro)
+    if (origem) q.set('origem', origem)
+    api(`/pedidos?${q}`)
       .then(p => { setPedidos(p); setErro('') })
       .catch(e => setErro(e.message))
-  }, [filtro])
+  }, [filtro, origem])
 
   useEffect(() => { carregar() }, [carregar])
 
@@ -25,6 +29,17 @@ export default function AdminPedidos() {
     try {
       const atualizado = await api(`/pedidos/${id}/status`, { method: 'PATCH', body: { status } })
       setPedidos(lista => lista.map(p => (p.id === id ? atualizado : p)))
+    } catch (e) {
+      alert(e.message)
+      carregar()
+    }
+  }
+
+  async function excluir(p) {
+    if (!confirm(`Excluir o pedido #${p.codigo}? As peças voltam para o estoque. Use para pedidos de teste ou lançados por engano.`)) return
+    try {
+      await api(`/pedidos/${p.id}`, { method: 'DELETE' })
+      setPedidos(lista => lista.filter(x => x.id !== p.id))
     } catch (e) {
       alert(e.message)
     }
@@ -36,6 +51,11 @@ export default function AdminPedidos() {
         <select value={filtro} onChange={e => setFiltro(e.target.value)} aria-label="Filtrar por status">
           <option value="">Todos os pedidos</option>
           {Object.entries(STATUS_PEDIDO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <select value={origem} onChange={e => setOrigem(e.target.value)} aria-label="Filtrar por origem">
+          <option value="">Site e loja</option>
+          <option value="SITE">Só site</option>
+          <option value="LOJA">Só loja física</option>
         </select>
         <button className="vm-btn vm-btn-sec vm-btn-peq" onClick={carregar}>Atualizar</button>
       </div>
@@ -65,9 +85,12 @@ export default function AdminPedidos() {
             <div className="admin-pedido-corpo">
               <div className="admin-cliente">
                 <strong>{p.nome}</strong>
-                <a href={linkWhatsCliente(p.telefone, p.codigo)} target="_blank" rel="noopener noreferrer">{p.telefone} (WhatsApp)</a>
+                {p.telefone && <a href={linkWhatsCliente(p.telefone, p.codigo)} target="_blank" rel="noopener noreferrer">{p.telefone} (WhatsApp)</a>}
                 {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
-                <span className="admin-tag">{p.metodo === 'MERCADO_PAGO' ? 'Mercado Pago' : 'WhatsApp'}</span>
+                <span className="admin-tags">
+                  <span className="admin-tag">{p.origem === 'LOJA' ? 'Loja física' : 'Site'}</span>
+                  <span className="admin-tag">{METODOS_PAGAMENTO[p.metodo] || p.metodo}</span>
+                </span>
                 {p.entrega === 'ENTREGA' && p.endereco ? (
                   <address>
                     {p.endereco.rua}, {p.endereco.numero}{p.endereco.complemento ? ` – ${p.endereco.complemento}` : ''}<br />
@@ -87,7 +110,11 @@ export default function AdminPedidos() {
                     <span>{formatarPreco(i.price * i.quantidade)}</span>
                   </li>
                 ))}
+                {p.desconto > 0 && <li className="admin-desconto"><span>Desconto</span><span>−{formatarPreco(p.desconto)}</span></li>}
                 <li className="admin-total"><span>Total</span><strong>{formatarPreco(p.total)}</strong></li>
+                <li className="admin-pedido-rodape">
+                  <button type="button" className="link-acao perigo" onClick={() => excluir(p)}>Excluir pedido</button>
+                </li>
               </ul>
             </div>
           </article>

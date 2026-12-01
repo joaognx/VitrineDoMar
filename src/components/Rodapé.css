@@ -53,3 +53,5 @@
   .menu-ajuda { grid-template-columns: 1fr; gap: var(--esp-6); padding: var(--esp-10) 0 var(--esp-6); }
   .menu-ajuda a { min-height: 44px; font-size: 1rem; }
 }
+
+.rodape-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-2) var(--esp-6); }

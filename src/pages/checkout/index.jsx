@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/auth.js'
 import { api } from '../../lib/api.js'
 import { formatarPreco } from '../../config.js'
 import { mensagemWhatsAppPedido } from '../../lib/pedido.js'
+import { useLoja, enderecoCompleto } from '../../contexts/loja.js'
 
 const ENDERECO_VAZIO = { cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' }
 
@@ -25,6 +26,7 @@ export default function Checkout() {
   const { itens, total, limpar } = useCarrinho()
   const { usuario } = useAuth()
   const navigate = useNavigate()
+  const loja = useLoja()
 
   // Campos não editados (undefined) usam os dados da conta, se o cliente estiver logado.
   const [editados, setDados] = useState({ observacao: '' })
@@ -40,6 +42,8 @@ export default function Checkout() {
   const [mercadoPago, setMercadoPago] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
+  // Depois de enviar, a sacola é esvaziada: não mostra "sacola vazia" no caminho para a confirmação.
+  const [concluido, setConcluido] = useState(false)
 
   useEffect(() => {
     document.title = 'Finalizar compra – Vitrine do Mar'
@@ -91,7 +95,7 @@ export default function Checkout() {
         return
       }
 
-      // Navega antes de esvaziar a sacola, para não piscar a tela de "sacola vazia".
+      setConcluido(true)
       navigate('/pedido/confirmado', { replace: true, state: { pedido, mensagem: mensagemWhatsAppPedido(pedido) } })
       limpar()
     } catch (err) {
@@ -100,6 +104,8 @@ export default function Checkout() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
+
+  if (concluido) return <main className="vm-pagina vm-vazio">Finalizando seu pedido…</main>
 
   if (itens.length === 0) {
     return (
@@ -159,7 +165,7 @@ export default function Checkout() {
                 <input type="radio" name="entrega" checked={entrega === 'RETIRADA'} onChange={() => setEntrega('RETIRADA')} />
                 <span>
                   <strong>Retirar na loja</strong>
-                  <small>Avenida Manoel Matias, Bernardo do Mearim – MA</small>
+                  <small>{enderecoCompleto(loja)}{loja.horario ? ` · ${loja.horario}` : ''}</small>
                 </span>
               </label>
               <label className={`opcao ${entrega === 'ENTREGA' ? 'ativa' : ''}`}>

@@ -42,3 +42,41 @@ export async function api(caminho, { method = 'GET', body } = {}) {
   }
   return dados
 }
+
+// Baixa um arquivo protegido (ex.: CSV dos relatórios) usando o login atual.
+export async function baixarArquivo(caminho, nomePadrao) {
+  const token = lerToken()
+  const resposta = await fetch(API_URL + caminho, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!resposta.ok) {
+    const dados = await resposta.json().catch(() => null)
+    throw new Error(dados?.error || 'Não foi possível baixar o arquivo.')
+  }
+  const nome = /filename="([^"]+)"/.exec(resposta.headers.get('Content-Disposition') || '')?.[1] || nomePadrao
+  const url = URL.createObjectURL(await resposta.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nome
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+// Envia uma foto (já reduzida) e devolve a URL pública dela.
+export async function enviarImagem(blob) {
+  const token = lerToken()
+  let resposta
+  try {
+    resposta = await fetch(`${API_URL}/imagens`, {
+      method: 'POST',
+      headers: { 'Content-Type': blob.type || 'application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: blob,
+      signal: AbortSignal.timeout(75000),
+    })
+  } catch {
+    throw new Error('Não foi possível enviar a foto. Verifique a internet e tente de novo.')
+  }
+  const dados = await resposta.json().catch(() => null)
+  if (!resposta.ok) throw new Error(dados?.error || 'Não foi possível enviar a foto.')
+  return dados.url
+}
