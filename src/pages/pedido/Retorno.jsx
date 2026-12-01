@@ -16,7 +16,8 @@ export default function PedidoRetorno() {
   const [pedido, setPedido] = useState(null)
   const [carregando, setCarregando] = useState(true)
 
-  const infinitePay = params.get('provedor') === 'infinitepay'
+  // A InfinitePay devolve order_nsu e transaction_nsu no endereço de retorno
+  const infinitePay = params.get('provedor') === 'infinitepay' || (params.has('order_nsu') && params.has('transaction_nsu'))
   const ip = { pedido: params.get('order_nsu'), transacao: params.get('transaction_nsu'), slug: params.get('slug') }
   const paymentId = params.get('payment_id') || params.get('collection_id')
   const pedidoId = infinitePay ? ip.pedido : params.get('external_reference')

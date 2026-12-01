@@ -376,3 +376,8 @@
 .balcao-pix-botao { margin-bottom: var(--esp-3); }
 
 .admin-tag-aviso { background: #fcf3cf; color: #6b4f00; font-weight: 600; }
+
+.teste-infinitepay { display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2); margin: var(--esp-2) 0 var(--esp-4); }
+.teste-infinitepay .vm-ok, .teste-infinitepay .vm-erro { margin: 0; width: 100%; }
+.teste-dica { margin-top: var(--esp-2); font-weight: 600; }
+.teste-resposta { margin-top: var(--esp-2); padding: var(--esp-2); background: rgba(255,255,255,0.7); border-radius: 6px; font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
