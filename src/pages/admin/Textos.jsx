@@ -12,7 +12,7 @@ const FERRAMENTAS = [
   { id: 'negrito', nome: 'Negrito', Icone: Bold, envolve: ['**', '**'], exemplo: 'texto em negrito' },
   { id: 'lista', nome: 'Lista', Icone: List, linha: '- ', exemplo: 'Item da lista' },
   { id: 'destaque', nome: 'Destaque', Icone: Quote, linha: '> ', exemplo: 'Aviso em destaque' },
-  { id: 'link', nome: 'Link', Icone: Link2, envolve: ['[', '](https://)'], exemplo: 'texto do link' },
+  { id: 'link', nome: 'Link', Icone: Link2, perguntar: true, exemplo: 'clique aqui' },
 ]
 
 function Editor({ pagina, aoSalvar }) {
@@ -48,7 +48,18 @@ function Editor({ pagina, aoSalvar }) {
     const ini = el.selectionStart, fim = el.selectionEnd
     const selecionado = conteudo.slice(ini, fim) || f.exemplo
     let novo, cursorIni, cursorFim
-    if (f.envolve) {
+    if (f.perguntar) {
+      // Link: pergunta o destino em linguagem simples
+      const resposta = window.prompt('Para onde o link leva?\n\n• Cole o endereço de um site (ex.: instagram.com/sualoja)\n• Ou escreva "whatsapp" para abrir o WhatsApp da loja')
+      if (!resposta) return
+      let destino = resposta.trim()
+      if (/^whats/i.test(destino)) destino = 'whatsapp'
+      else if (!/^(https?:\/\/|\/|mailto:|tel:)/i.test(destino)) destino = `https://${destino}`
+      const trecho = `[${selecionado}](${destino})`
+      novo = conteudo.slice(0, ini) + trecho + conteudo.slice(fim)
+      cursorIni = ini + 1
+      cursorFim = cursorIni + selecionado.length
+    } else if (f.envolve) {
       const [a, b] = f.envolve
       novo = conteudo.slice(0, ini) + a + selecionado + b + conteudo.slice(fim)
       cursorIni = ini + a.length
@@ -137,14 +148,12 @@ function Editor({ pagina, aoSalvar }) {
           <label htmlFor="tx-conteudo" className="sr-only">Texto da página</label>
           <textarea id="tx-conteudo" ref={area} value={conteudo} onChange={(e) => setConteudo(e.target.value)} spellCheck />
           <details className="textos-ajuda">
-            <summary>Como formatar e campos automáticos</summary>
+            <summary>Dicas para escrever</summary>
             <ul>
-              <li>Deixe uma <strong>linha em branco</strong> entre parágrafos.</li>
-              <li><code>## Título</code> cria um subtítulo; <code>- item</code> cria uma lista; <code>&gt; texto</code> cria um aviso em destaque.</li>
-              <li><code>**palavra**</code> deixa em <strong>negrito</strong>.</li>
-              <li><code>[texto](https://site.com)</code> cria um link. Use <code>(whatsapp)</code> para abrir o WhatsApp da loja e <code>(/priv)</code> para páginas do site.</li>
+              <li>Deixe uma <strong>linha em branco</strong> para começar um novo parágrafo.</li>
+              <li>Use os <strong>botões acima</strong> para criar subtítulos, negrito, listas, avisos e links. Os símbolos que aparecem aqui (como ## e **) viram a formatação no site. Confira na prévia.</li>
             </ul>
-            <p>Campos automáticos (puxam os dados da aba <em>Dados da loja</em>). Toque para inserir:</p>
+            <p>Informações da loja que se atualizam sozinhas (vêm de <em>Dados da loja</em>). Toque para inserir:</p>
             <div className="textos-campos">
               {CAMPOS_TEXTO.map((c) => (
                 <button key={c.chave} type="button" className="chip" onClick={() => inserirCampo(c.chave)} title={c.descricao}>

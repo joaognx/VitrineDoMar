@@ -36,7 +36,7 @@ function Ajuste({ produto, aoSalvar, aoCancelar }) {
       {erro && <div className="vm-erro" role="alert">{erro}</div>}
       {!produto.controlaEstoque && (
         <p className="vm-ajuda">
-          Este produto ainda não tem estoque controlado (aparece sempre disponível no site).
+          Este produto ainda não tem contagem de estoque, então aparece sempre disponível no site.
           Ao salvar as quantidades, o site passa a mostrar "Esgotado" quando acabar.
         </p>
       )}
@@ -69,9 +69,9 @@ function Ajuste({ produto, aoSalvar, aoCancelar }) {
         {produto.controlaEstoque && (
           <button
             type="button" className="link-acao estoque-parar"
-            onClick={() => confirm('Parar de controlar o estoque deste produto? Ele volta a aparecer sempre disponível no site.') && salvar(null, { controlar: false })}
+            onClick={() => confirm('Parar de contar o estoque deste produto? Ele volta a aparecer sempre disponível no site.') && salvar(null, { controlar: false })}
           >
-            Parar de controlar estoque
+            Parar de contar o estoque
           </button>
         )}
       </div>
@@ -115,7 +115,7 @@ function Historico({ produtoId }) {
 const FILTROS = [
   { id: 'todos', nome: 'Todos' },
   { id: 'baixo', nome: 'Baixo / esgotado' },
-  { id: 'sem', nome: 'Sem controle' },
+  { id: 'sem', nome: 'Sem contagem' },
 ]
 
 export default function AdminEstoque() {
@@ -209,7 +209,7 @@ export default function AdminEstoque() {
                     })}
                   </div>
                 ) : (
-                  <span className="selo-qtd neutro">Estoque não controlado</span>
+                  <span className="selo-qtd neutro">Sem contagem de estoque</span>
                 )}
               </div>
               <div className="admin-linha-acoes">

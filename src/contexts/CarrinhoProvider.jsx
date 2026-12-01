@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CarrinhoContext, chaveItem } from './carrinho.js'
 import { api } from '../lib/api.js'
 import { formatarPreco } from '../config.js'
@@ -23,8 +23,9 @@ export default function CarrinhoProvider({ children }) {
   const [aberto, setAberto] = useState(false)
   // Avisos por item (preço mudou, quantidade ajustada, esgotado) depois de conferir com a loja
   const [avisos, setAvisos] = useState({})
+  // Sempre a lista mais recente: atualizada antes de qualquer efeito comum (como o da sacola)
   const itensRef = useRef(itens)
-  useEffect(() => { itensRef.current = itens }, [itens])
+  useLayoutEffect(() => { itensRef.current = itens }, [itens])
 
   useEffect(() => {
     try {
@@ -75,20 +76,24 @@ export default function CarrinhoProvider({ children }) {
   }, [])
   const limpar = useCallback(() => { setItens([]); setAvisos({}) }, [])
 
-  // Confere preço e estoque atuais de tudo que está na sacola
+  // Confere preço e estoque atuais de tudo que está na sacola.
+  // Só altera os itens que foram consultados: um produto que entrou na sacola
+  // durante a consulta nunca é marcado como indisponível por engano.
   const sincronizar = useCallback(async () => {
-    const atual = itensRef.current
-    const ids = [...new Set(atual.map((i) => i.id))]
+    const ids = [...new Set(itensRef.current.map((i) => i.id))]
     if (!ids.length) return
     let dados
     try {
-      dados = await api(`/produtos/disponibilidade?ids=${ids.join(',')}`)
+      dados = await api(`/produtos/disponibilidade?ids=${ids.join(',')}`, { silencioso: true })
     } catch {
       return // sem conexão: o servidor confere de novo ao finalizar
     }
+    const consultados = new Set(ids)
     const porId = new Map(dados.map((p) => [p.id, p]))
     const novosAvisos = {}
-    const novos = itensRef.current.map((i) => {
+
+    const conferir = (i) => {
+      if (!consultados.has(i.id)) return i
       const p = porId.get(i.id)
       if (!p || !p.ativo || (p.sizes.length > 0 && !p.sizes.includes(i.size))) {
         novosAvisos[i.chave] = { tipo: 'erro', texto: 'Este produto não está mais disponível. Remova da sacola para continuar.' }
@@ -111,9 +116,14 @@ export default function CarrinhoProvider({ children }) {
         }
       }
       return item
+    }
+
+    // Aplica sobre a lista do momento (não sobre a de quando a consulta começou)
+    setItens((atual) => atual.map(conferir))
+    setAvisos((anteriores) => {
+      const mantidos = Object.fromEntries(Object.entries(anteriores).filter(([chave]) => !itensRef.current.some((i) => i.chave === chave && consultados.has(i.id))))
+      return { ...mantidos, ...novosAvisos }
     })
-    setItens(novos)
-    setAvisos(novosAvisos)
   }, [])
 
   const valor = useMemo(() => ({

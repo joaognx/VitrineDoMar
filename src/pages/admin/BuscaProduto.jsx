@@ -40,7 +40,7 @@ export default function BuscaProduto({ produtos, aoEscolher, rotulo = 'Produto',
                     {formatarPreco(p.price)}
                     {mostrarEstoque && (p.controlaEstoque
                       ? ` · ${p.estoque.reduce((s, e) => s + e.quantidade, 0)} em estoque`
-                      : ' · estoque não controlado')}
+                      : ' · sem contagem de estoque')}
                     {p.ativo === false && ' · oculto no site'}
                   </small>
                 </span>

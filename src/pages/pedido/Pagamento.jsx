@@ -21,9 +21,11 @@ export default function PedidoPagamento() {
   useEffect(() => {
     let ativo = true
     let timer
-    const carregar = () => api(`/pedidos/${id}/pagamento`)
+    let primeira = true
+    const carregar = () => api(`/pedidos/${id}/pagamento`, { silencioso: !primeira })
       .then((d) => {
         if (!ativo) return
+        primeira = false
         setPg(d)
         // Pix do Mercado Pago: confere o pagamento a cada 5s enquanto a página está aberta
         if (d.status === 'AGUARDANDO_PAGAMENTO' && d.provedor === 'MERCADO_PAGO') timer = setTimeout(carregar, 5000)

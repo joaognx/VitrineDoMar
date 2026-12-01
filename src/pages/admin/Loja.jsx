@@ -39,49 +39,6 @@ function descreverAtivos(recursos) {
   return partes.join(' · ')
 }
 
-// Testa a InfinitePay de verdade e mostra a resposta deles
-function TesteInfinitePay() {
-  const [resultado, setResultado] = useState(null)
-  const [testando, setTestando] = useState(false)
-
-  async function testar() {
-    setTestando(true)
-    setResultado(null)
-    try {
-      setResultado(await api('/config/infinitepay/teste', { method: 'POST' }))
-    } catch (e) {
-      setResultado({ ok: false, mensagem: e.message })
-    } finally {
-      setTestando(false)
-    }
-  }
-
-  const naoAutorizado = resultado && [401, 403].includes(resultado.status)
-  return (
-    <div className="teste-infinitepay">
-      <button type="button" className="vm-btn vm-btn-sec vm-btn-peq" onClick={testar} disabled={testando}>
-        {testando ? 'Testando…' : 'Testar InfinitePay'}
-      </button>
-      <span className="vm-ajuda">Salve os dados antes de testar. Nenhuma cobrança é feita.</span>
-      {resultado && (
-        <div className={resultado.ok ? 'vm-ok' : 'vm-erro'} role="status">
-          <strong>{resultado.ok ? 'Funcionando.' : 'A InfinitePay recusou.'}</strong> {resultado.mensagem}
-          {naoAutorizado && (
-            <p className="teste-dica">
-              {resultado.chaveConfigurada
-                ? 'A chave de API cadastrada no servidor parece inválida. Gere outra no app da InfinitePay e atualize INFINITEPAY_API_KEY no Render.'
-                : 'Provavelmente a sua conta exige chave de API. Gere a chave no app da InfinitePay e coloque em INFINITEPAY_API_KEY no Render.'}
-            </p>
-          )}
-          {resultado.resposta && (
-            <pre className="teste-resposta">{JSON.stringify(resultado.resposta, null, 2)}</pre>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // Formas de pagamento do site
 function Pagamentos({ form, setForm }) {
   const alterar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
@@ -95,9 +52,9 @@ function Pagamentos({ form, setForm }) {
       <div className="config-campos">
         <div className="vm-campo">
           <label htmlFor="cf-pixProvedor">Como receber o Pix</label>
-          <select id="cf-pixProvedor" value={form.pixProvedor || 'CHAVE'} onChange={alterar('pixProvedor')}>
+          <select id="cf-pixProvedor" value={form.pixProvedor === 'MERCADO_PAGO' && !mp ? 'CHAVE' : form.pixProvedor || 'CHAVE'} onChange={alterar('pixProvedor')}>
             <option value="CHAVE">Na chave Pix da loja (sem taxa, confirmação pelo comprovante)</option>
-            <option value="MERCADO_PAGO" disabled={!mp}>Pelo Mercado Pago (confirmação automática){!mp ? ' – não configurado' : ''}</option>
+            {mp && <option value="MERCADO_PAGO">Pelo Mercado Pago (confirmação automática)</option>}
             <option value="DESLIGADO">Não oferecer Pix no site</option>
           </select>
         </div>
@@ -128,8 +85,8 @@ function Pagamentos({ form, setForm }) {
       <div className="config-campos">
         <div className="vm-campo">
           <label htmlFor="cf-cartaoProvedor">Receber cartão pelo</label>
-          <select id="cf-cartaoProvedor" value={form.cartaoProvedor || 'MERCADO_PAGO'} onChange={alterar('cartaoProvedor')}>
-            <option value="MERCADO_PAGO" disabled={!mp}>Mercado Pago{!mp ? ' (não configurado)' : ''}</option>
+          <select id="cf-cartaoProvedor" value={(form.cartaoProvedor || 'MERCADO_PAGO') === 'MERCADO_PAGO' && !mp ? 'DESLIGADO' : form.cartaoProvedor || 'MERCADO_PAGO'} onChange={alterar('cartaoProvedor')}>
+            {mp && <option value="MERCADO_PAGO">Mercado Pago</option>}
             <option value="INFINITEPAY">InfinitePay</option>
             <option value="DESLIGADO">Não oferecer cartão no site</option>
           </select>
@@ -140,12 +97,7 @@ function Pagamentos({ form, setForm }) {
           <span className="vm-ajuda">Está no app da InfinitePay, no seu perfil (ex.: $vitrinedomar → digite vitrinedomar).</span>
         </div>
       </div>
-      {form.infinitePayHandle && <TesteInfinitePay />}
-      {!mp && (
-        <p className="vm-ajuda">
-          O Mercado Pago é ligado no servidor (variável <code>MP_ACCESS_TOKEN</code> no Render). Enquanto não estiver configurado, as opções dele ficam indisponíveis.
-        </p>
-      )}
+
     </fieldset>
   )
 }

@@ -24,6 +24,7 @@ export default function Login() {
   const [aviso, setAviso] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [lembrar, setLembrar] = useState(false)
 
   // Só aceita caminhos internos para evitar redirecionamento para outros sites.
   const voltarParam = params.get('voltar') || ''
@@ -68,11 +69,11 @@ export default function Login() {
   function enviar(e) {
     e.preventDefault()
     if (modo === 'entrar') {
-      executar(async () => concluir(await auth.entrar(form.email, form.password)))
+      executar(async () => concluir(await auth.entrar(form.email, form.password, lembrar)))
     } else if (modo === 'cadastrar') {
       if (!senhaAtendeRegras(form.password)) return setErro('A senha ainda não atende às regras abaixo.')
       executar(async () => {
-        const r = await auth.cadastrar({ name: form.name, email: form.email, phone: form.phone, password: form.password })
+        const r = await auth.cadastrar({ name: form.name, email: form.email, phone: form.phone, password: form.password }, lembrar)
         if (r.verificacaoPendente) {
           irPara('verificar', `Enviamos um código de 6 dígitos para ${r.email}. Confira também a caixa de spam.`)
         } else {
@@ -80,7 +81,7 @@ export default function Login() {
         }
       })
     } else if (modo === 'verificar') {
-      executar(async () => concluir(await auth.verificarEmail(form.email, form.codigo)))
+      executar(async () => concluir(await auth.verificarEmail(form.email, form.codigo, lembrar)))
     } else if (modo === 'esqueci') {
       executar(async () => {
         await auth.esqueciSenha(form.email)
@@ -88,7 +89,7 @@ export default function Login() {
       })
     } else if (modo === 'redefinir') {
       if (!senhaAtendeRegras(form.password)) return setErro('A nova senha ainda não atende às regras abaixo.')
-      executar(async () => concluir(await auth.redefinirSenha(form.email, form.codigo, form.password)))
+      executar(async () => concluir(await auth.redefinirSenha(form.email, form.codigo, form.password, lembrar)))
     }
   }
 
@@ -174,6 +175,13 @@ export default function Login() {
           <button type="button" className="link-acao esqueci" onClick={() => irPara('esqueci')}>
             Esqueci minha senha
           </button>
+        )}
+
+        {modo !== 'esqueci' && (
+          <label className="lembrar">
+            <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
+            Manter conectado neste aparelho
+          </label>
         )}
 
         <button type="submit" className="vm-btn vm-btn-bloco" disabled={enviando}>

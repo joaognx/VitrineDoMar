@@ -2,6 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
+import { API_URL } from './config.js'
+import { acompanharFetch } from './lib/carregando.js'
+import BarraCarregando from './components/BarraCarregando.jsx'
+
+// Toda busca à API da loja acende a barrinha de carregamento do topo
+acompanharFetch(API_URL)
 
 import AuthProvider from './contexts/AuthProvider.jsx'
 import CarrinhoProvider from './contexts/CarrinhoProvider.jsx'
@@ -58,6 +64,7 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <BarraCarregando />
     <LojaProvider>
       <AuthProvider>
         <CarrinhoProvider>

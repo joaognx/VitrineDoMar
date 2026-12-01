@@ -47,7 +47,7 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
       corpo.estoqueInicial = Object.fromEntries((form.sizes.length ? form.sizes : ['']).map(s => [s, Number(inicialQtd[s]) || 0]))
       // Estoque zerado = produto entra no site como "Esgotado"
       if (Object.values(corpo.estoqueInicial).every(q => q === 0) &&
-          !confirm('Todas as quantidades estão em 0, então o produto vai aparecer como "Esgotado" no site.\n\nQuer salvar assim mesmo? (Para corrigir, preencha as quantidades ou desmarque "Controlar estoque".)')) {
+          !confirm('Todas as quantidades estão em 0, então o produto vai aparecer como "Esgotado" no site.\n\nQuer salvar assim mesmo? (Para corrigir, preencha as quantidades ou desmarque "Contar o estoque deste produto".)')) {
         setSalvando(false)
         return
       }
@@ -120,22 +120,7 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
             </li>
           ))}
         </ul>
-        <details className="fotos-link">
-          <summary>Usar um link de imagem</summary>
-          <div className="fotos-link-campo">
-            <input
-              placeholder="https://..."
-              aria-label="Link da imagem"
-              onKeyDown={e => {
-                if (e.key !== 'Enter') return
-                e.preventDefault()
-                const url = e.currentTarget.value.trim()
-                if (url) { setForm(f => ({ ...f, images: [...f.images.filter(Boolean), url] })); e.currentTarget.value = '' }
-              }}
-            />
-            <span className="vm-ajuda">Cole o link e aperte Enter.</span>
-          </div>
-        </details>
+
       </div>
 
       {!inicial && (
@@ -143,7 +128,7 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
           <legend>Estoque inicial</legend>
           <label className="admin-check">
             <input type="checkbox" checked={controlar} onChange={e => setControlar(e.target.checked)} />
-            Controlar estoque deste produto
+            Contar o estoque deste produto
           </label>
           {controlar ? (
             <>
@@ -158,7 +143,7 @@ function FormProduto({ inicial, categorias, aoSalvar, aoCancelar }) {
             </div>
             </>
           ) : (
-            <p className="vm-ajuda">Sem controle, o produto aparece sempre disponível no site.</p>
+            <p className="vm-ajuda">Sem contar o estoque, o produto aparece sempre disponível no site.</p>
           )}
         </fieldset>
       )}
@@ -246,7 +231,7 @@ export default function AdminProdutos() {
               <strong>{p.title}</strong>
               <small>
                 {p.category?.name} · {p.sizes.length ? p.sizes.join(', ') : 'Tamanho único'} · {p.images.length} foto(s)
-                {p.controlaEstoque ? ` · ${p.estoque.reduce((s, e) => s + e.quantidade, 0)} em estoque` : ' · estoque não controlado'}
+                {p.controlaEstoque ? ` · ${p.estoque.reduce((s, e) => s + e.quantidade, 0)} em estoque` : ' · sem contagem de estoque'}
               </small>
               {p.ativo === false && <small className="admin-oculto">Oculto no site</small>}
             </div>

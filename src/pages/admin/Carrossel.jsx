@@ -4,10 +4,10 @@ import { linkDoSlide } from '../../lib/slides.js'
 import CampoFoto from './CampoFoto.jsx'
 
 const TIPOS = [
-  { id: 'NENHUM', nome: 'Sem link' },
+  { id: 'NENHUM', nome: 'Nenhum lugar (só a imagem)' },
   { id: 'PRODUTO', nome: 'Um produto' },
   { id: 'CATEGORIA', nome: 'Uma categoria' },
-  { id: 'EXTERNO', nome: 'Outro link (Instagram, promoção...)' },
+  { id: 'EXTERNO', nome: 'Outro site (Instagram, promoção…)' },
 ]
 
 function FormSlide({ inicial, produtos, categorias, aoSalvar, aoCancelar }) {
@@ -46,16 +46,16 @@ function FormSlide({ inicial, produtos, categorias, aoSalvar, aoCancelar }) {
 
       <CampoFoto
         id="sl-img" rotulo="Foto para computador" obrigatorio proporcao="16 / 5" largura={360} ladoMaximo={1920}
-        ajuda="Formato largo, de preferência 1920 × 600 px."
+        ajuda="Use uma foto bem larga (deitada), como uma faixa."
         valor={form.image} aoMudar={(url) => setForm(f => ({ ...f, image: url }))}
       />
       <CampoFoto
         id="sl-img-m" rotulo="Foto para celular" proporcao="4 / 3" largura={160} ladoMaximo={1200}
-        ajuda="Mais quadrada, por exemplo 800 × 600 px. Sem ela, o celular usa a foto de computador."
+        ajuda="Uma foto mais quadrada fica melhor na tela do celular. Se não enviar, o celular usa a foto de computador."
         valor={form.imageMobile} aoMudar={(url) => setForm(f => ({ ...f, imageMobile: url }))}
       />
       <div className="vm-campo">
-        <label htmlFor="sl-titulo">Descrição da imagem <span className="opcional">(para acessibilidade)</span></label>
+        <label htmlFor="sl-titulo">Descrição da imagem <span className="opcional">(opcional, ajuda quem usa leitor de tela)</span></label>
         <input id="sl-titulo" placeholder="Ex.: Coleção Verão 2027" value={form.titulo} onChange={alterar('titulo')} maxLength={120} />
       </div>
 
@@ -86,7 +86,7 @@ function FormSlide({ inicial, produtos, categorias, aoSalvar, aoCancelar }) {
         )}
         {form.tipoLink === 'EXTERNO' && (
           <div className="vm-campo">
-            <label htmlFor="sl-alvo">Link *</label>
+            <label htmlFor="sl-alvo">Endereço do site *</label>
             <input id="sl-alvo" type="url" required placeholder="https://www.instagram.com/..." value={form.alvo} onChange={alterar('alvo')} />
           </div>
         )}
@@ -108,8 +108,8 @@ function FormSlide({ inicial, produtos, categorias, aoSalvar, aoCancelar }) {
 function descreverLink(slide, produtos, categorias) {
   if (slide.tipoLink === 'PRODUTO') return `Produto: ${produtos.find(p => p.slug === slide.alvo)?.title || slide.alvo}`
   if (slide.tipoLink === 'CATEGORIA') return `Categoria: ${categorias.find(c => c.slug === slide.alvo)?.name || slide.alvo}`
-  if (slide.tipoLink === 'EXTERNO') return `Link: ${slide.alvo}`
-  return 'Sem link'
+  if (slide.tipoLink === 'EXTERNO') return `Site: ${slide.alvo.replace(/^https?:\/\/(www\.)?/, '')}`
+  return 'Ao clicar: nada'
 }
 
 export default function AdminCarrossel() {

@@ -2,16 +2,32 @@ import { API_URL } from '../config.js'
 
 export const TOKEN_KEY = 'vdm_token'
 
+// "Manter conectado" guarda o login no aparelho; sem marcar, ele vale só até fechar o navegador.
 export function lerToken() {
   try {
-    return localStorage.getItem(TOKEN_KEY)
+    return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY)
   } catch {
     return null
   }
 }
 
+export function guardarToken(token, lembrar) {
+  try {
+    limparToken()
+    ;(lembrar ? localStorage : sessionStorage).setItem(TOKEN_KEY, token)
+  } catch { /* sem armazenamento: login só nesta página */ }
+}
+
+export function limparToken() {
+  try {
+    sessionStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(TOKEN_KEY)
+  } catch { /* nada a limpar */ }
+}
+
 // fetch com JSON, token de login e mensagens de erro vindas da API.
-export async function api(caminho, { method = 'GET', body } = {}) {
+// silencioso: não mostra a barra de carregamento (para conferências em segundo plano).
+export async function api(caminho, { method = 'GET', body, silencioso = false } = {}) {
   const headers = {}
   const token = lerToken()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -23,6 +39,7 @@ export async function api(caminho, { method = 'GET', body } = {}) {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      silencioso,
       // O servidor gratuito pode levar até ~1 minuto para "acordar"; depois disso, desiste.
       signal: AbortSignal.timeout(75000),
     })
@@ -34,6 +51,11 @@ export async function api(caminho, { method = 'GET', body } = {}) {
   }
 
   const dados = await resposta.json().catch(() => null)
+  // Login vencido: sai da conta em todo o site
+  if (resposta.status === 401 && token) {
+    limparToken()
+    window.dispatchEvent(new Event('sessao-expirada'))
+  }
   if (!resposta.ok) {
     const erro = new Error(dados?.error || 'Algo deu errado. Tente novamente.')
     erro.status = resposta.status

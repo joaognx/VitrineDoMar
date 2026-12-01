@@ -156,7 +156,7 @@ export default function AdminResumo({ irPara }) {
               </dl>
               {(dados.estoque.semCusto > 0 || dados.estoque.produtosSemControle > 0) && (
                 <p className="vm-ajuda">
-                  {dados.estoque.produtosSemControle > 0 && `${dados.estoque.produtosSemControle} produto(s) ainda sem controle de estoque. `}
+                  {dados.estoque.produtosSemControle > 0 && `${dados.estoque.produtosSemControle} produto(s) ainda sem contagem de estoque. `}
                   {dados.estoque.semCusto > 0 && `${dados.estoque.semCusto} produto(s) sem custo cadastrado.`}
                 </p>
               )}

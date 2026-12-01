@@ -1,11 +1,8 @@
-import { useState } from 'react'
 import { ImageOff } from 'lucide-react'
 import EnvioFotos from './EnvioFotos.jsx'
 
 // Uma foto: prévia + Enviar/Trocar/Remover. O link fica escondido como opção avançada.
 export default function CampoFoto({ id, rotulo, valor, aoMudar, obrigatorio = false, ajuda, proporcao = '4 / 3', ladoMaximo = 1600, largura = 220 }) {
-  const [verLink, setVerLink] = useState(false)
-
   return (
     <div className="vm-campo campo-foto">
       <span className="campo-foto-rotulo" id={`${id}-rotulo`}>
@@ -19,12 +16,6 @@ export default function CampoFoto({ id, rotulo, valor, aoMudar, obrigatorio = fa
           <EnvioFotos multiplo={false} ladoMaximo={ladoMaximo} rotulo={valor ? 'Trocar foto' : 'Enviar foto'} aoEnviar={aoMudar} />
           {valor && <button type="button" className="link-acao perigo" onClick={() => aoMudar('')}>Remover foto</button>}
           {ajuda && <span className="vm-ajuda">{ajuda}</span>}
-          <button type="button" className="link-acao campo-foto-link" onClick={() => setVerLink((v) => !v)} aria-expanded={verLink}>
-            {verLink ? 'Ocultar link' : 'Usar um link de imagem'}
-          </button>
-          {verLink && (
-            <input id={id} aria-labelledby={`${id}-rotulo`} placeholder="https://..." value={valor} onChange={(e) => aoMudar(e.target.value.trim())} />
-          )}
         </div>
       </div>
     </div>

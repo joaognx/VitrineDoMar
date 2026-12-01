@@ -127,7 +127,7 @@ export default function AdminCategorias() {
               <small>
                 {c.quantidadeProdutos === 0
                   ? 'Sem produtos visíveis · escondida no site'
-                  : `${c.quantidadeProdutos} produto(s)`} · /categoria/{c.slug}
+                  : `${c.quantidadeProdutos} produto(s)`}
               </small>
             </div>
             <div className="admin-linha-acoes">
