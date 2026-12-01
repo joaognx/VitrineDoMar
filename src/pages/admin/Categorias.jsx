@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api.js'
+import CampoFoto from './CampoFoto.jsx'
 
 function FormCategoria({ inicial, aoSalvar, aoCancelar }) {
   const [form, setForm] = useState({ name: inicial?.name || '', image: inicial?.image || '' })
@@ -9,6 +10,7 @@ function FormCategoria({ inicial, aoSalvar, aoCancelar }) {
   async function salvar(e) {
     e.preventDefault()
     setErro('')
+    if (!form.image) return setErro('Envie uma foto para a categoria.')
     setSalvando(true)
     try {
       const salvo = inicial
@@ -30,11 +32,11 @@ function FormCategoria({ inicial, aoSalvar, aoCancelar }) {
         <input id="cf-nome" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
         {inicial && <span className="vm-ajuda">Mudar o nome também muda o endereço da página da categoria.</span>}
       </div>
-      <div className="vm-campo">
-        <label htmlFor="cf-img">Imagem (link) *</label>
-        <input id="cf-img" required placeholder="https://..." value={form.image} onChange={e => setForm({ ...form, image: e.target.value })} />
-      </div>
-      {form.image && <img src={form.image} alt="" className="admin-cat-preview" />}
+      <CampoFoto
+        id="cf-img" rotulo="Foto da categoria" obrigatorio proporcao="3 / 4" largura={160}
+        ajuda="Aparece em Populares, na página inicial. Prefira uma foto em pé."
+        valor={form.image} aoMudar={(url) => setForm(f => ({ ...f, image: url }))}
+      />
       <div className="admin-form-acoes">
         <button className="vm-btn" disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button>
         <button type="button" className="vm-btn vm-btn-sec" onClick={aoCancelar}>Cancelar</button>
