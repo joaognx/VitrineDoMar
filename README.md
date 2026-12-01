@@ -31,6 +31,7 @@ A API fica no repositório [vitrinedomar-backend](https://github.com/joaognx/vit
 - **Compras**: entrada de mercadoria por fornecedor, com custo, atualizando o estoque e o custo médio
 - **Clientes**: contas cadastradas, com quantidade e valor dos pedidos
 - **Dados da loja**: nome, razão social, CNPJ, endereço, horário e contatos usados em todo o site
+- **Textos**: edição de Sobre nós, Trocas e devoluções e Política de privacidade, com barra de formatação, campos automáticos (telefone, CNPJ…), prévia ao vivo e "restaurar texto original"
 - **Produtos**: envio de fotos direto do celular ou do computador (reduzidas automaticamente), estoque inicial e opção de ocultar do site
 
 ## 🎨 Design

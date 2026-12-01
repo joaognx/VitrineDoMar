@@ -274,3 +274,44 @@
 /* Ajustes finos */
 .admin-abas .vm-aba { padding: 12px 11px; font-size: 0.95rem; }
 .painel-grade { align-items: start; }
+
+/* ---------- Textos ---------- */
+.textos-editor { display: flex; flex-direction: column; gap: var(--esp-3); }
+.textos-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--esp-2); color: var(--vm-suave); font-size: 0.9rem; }
+.textos-alternar { display: none; gap: var(--esp-2); }
+.textos-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--esp-4); align-items: start; }
+.textos-escrever { display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.textos-ferramentas { display: flex; flex-wrap: wrap; gap: 6px; }
+.textos-ferramentas button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 var(--esp-3);
+  border: 1px solid #ccd3dc; border-radius: 8px; background: #fff; color: #1a365d; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+}
+.textos-ferramentas button:hover { background: #f0f4f8; }
+.textos-escrever textarea {
+  width: 100%; min-height: 460px; padding: var(--esp-3); border: 1px solid #ccc; border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem; line-height: 1.6; resize: vertical;
+}
+.textos-escrever textarea:focus { outline: none; border-color: #1a365d; box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15); }
+.textos-ajuda { font-size: 0.88rem; color: var(--vm-texto); background: #fafbfc; border: 1px solid #eef0f3; border-radius: 8px; padding: var(--esp-2) var(--esp-3); }
+.textos-ajuda summary { cursor: pointer; font-weight: 600; color: #1a365d; min-height: 32px; display: flex; align-items: center; }
+.textos-ajuda ul { padding-left: var(--esp-5); margin: var(--esp-2) 0; line-height: 1.6; }
+.textos-ajuda code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+.textos-campos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--esp-2); }
+.textos-campos .chip { font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem; min-height: 36px; }
+.textos-campos .chip small { font-family: inherit; color: var(--vm-suave); font-weight: 400; margin-left: 4px; }
+.textos-previa { border: 1px solid var(--vm-borda); border-radius: 12px; padding: var(--esp-2) var(--esp-5) var(--esp-4); max-height: 640px; overflow: auto; position: sticky; top: calc(var(--altura-topo) + var(--esp-4)); background: #fff; }
+.textos-previa-rotulo { font-size: 0.75rem; font-weight: 700; color: var(--vm-suave); letter-spacing: 0.06em; text-transform: uppercase; }
+.textos-previa-conteudo { width: auto; padding: var(--esp-3) 0 0; font-size: 0.98rem; }
+.textos-acoes { align-items: center; flex-wrap: wrap; }
+.textos-restaurar { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+
+@media (max-width: 900px) {
+  .textos-alternar { display: flex; }
+  .textos-colunas { grid-template-columns: minmax(0, 1fr); }
+  .textos-colunas.mostra-editar .textos-previa { display: none; }
+  .textos-colunas.mostra-previa .textos-escrever { display: none; }
+  .textos-previa { position: static; max-height: none; }
+  .textos-escrever textarea { min-height: 360px; }
+  .textos-ferramentas button span { display: none; }
+  .textos-ferramentas button { width: 44px; justify-content: center; padding: 0; }
+}

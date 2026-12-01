@@ -13,6 +13,7 @@ import AdminCarrossel from './Carrossel.jsx'
 import AdminClientes from './Clientes.jsx'
 import AdminAdmins from './Admins.jsx'
 import AdminLoja from './Loja.jsx'
+import AdminTextos from './Textos.jsx'
 
 const ABAS = [
   { id: 'resumo', nome: 'Resumo', Componente: AdminResumo },
@@ -23,6 +24,7 @@ const ABAS = [
   { id: 'compras', nome: 'Compras', Componente: AdminCompras },
   { id: 'categorias', nome: 'Categorias', Componente: AdminCategorias },
   { id: 'carrossel', nome: 'Carrossel', Componente: AdminCarrossel },
+  { id: 'textos', nome: 'Textos', Componente: AdminTextos },
   { id: 'clientes', nome: 'Clientes', Componente: AdminClientes },
   { id: 'admins', nome: 'Admins', Componente: AdminAdmins },
   { id: 'loja', nome: 'Dados da loja', Componente: AdminLoja },

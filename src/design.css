@@ -156,40 +156,6 @@ input, select, textarea { font-size: max(16px, 1em); }
 /* Sacola, menu e painéis não "vazam" a rolagem para a página */
 .lista-carrinho, .menu { overscroll-behavior: contain; }
 
-/* ---------- Páginas de texto (Sobre, Trocas, Privacidade) ---------- */
-.sobre, .troca, .politica {
-  width: min(100% - 2 * var(--gutter), 72ch);
-  max-width: none;
-  margin: 0 auto;
-  padding: var(--esp-10) 0 var(--secao);
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  color: #333;
-}
-.sobre h2, .troca h2, .politica h1 {
-  color: #154374;
-  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
-  line-height: 1.2;
-  margin-bottom: var(--esp-6);
-  font-weight: 700;
-}
-.politica h2 {
-  color: #154374;
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: var(--esp-8) 0 var(--esp-3);
-}
-.sobre p, .troca p, .politica p { margin-bottom: var(--esp-4); }
-.troca .alerta {
-  padding: var(--esp-3) var(--esp-4);
-  background: #fcf3cf;
-  border-left: 3px solid #154374;
-  border-radius: 4px;
-}
-.lista-troca, .politica ul { padding-left: var(--esp-6); margin: var(--esp-3) 0 var(--esp-4); }
-.lista-troca li, .politica li { margin-bottom: var(--esp-2); }
-.politica .data { margin-top: var(--esp-8); color: var(--vm-suave); font-size: 0.95rem; }
-
 /* ---------- Contato ---------- */
 .contato {
   width: min(100% - 2 * var(--gutter), 1100px);
@@ -230,7 +196,3 @@ input, select, textarea { font-size: max(16px, 1em); }
     scroll-behavior: auto !important;
   }
 }
-
-/* Subtítulos das páginas de texto */
-.troca h3 { color: #154374; font-size: 1.2rem; margin: var(--esp-8) 0 var(--esp-3); }
-.troca a, .politica a { color: #154374; font-weight: 600; }
