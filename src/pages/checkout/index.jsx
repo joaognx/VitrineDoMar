@@ -41,8 +41,12 @@ export default function Checkout() {
   // Formas ativas nos Dados da loja; o Pix vem selecionado quando existe
   const recursos = loja.recursos || {}
   const [metodoEscolhido, setMetodo] = useState(null)
-  const metodo = metodoEscolhido ?? (recursos.pix ? 'PIX' : 'WHATSAPP')
+  const metodoBase = metodoEscolhido ?? (recursos.pix ? 'PIX' : 'WHATSAPP')
   const metodoCartao = recursos.cartao === 'INFINITEPAY' ? 'INFINITEPAY' : recursos.cartao === 'MERCADO_PAGO' ? 'MERCADO_PAGO' : null
+  // A InfinitePay não aceita pedidos abaixo de R$ 1,00
+  const cartaoAbaixoDoMinimo = metodoCartao === 'INFINITEPAY' && total < 1
+  // Se o total ficou abaixo do mínimo depois de escolher cartão, volta para Pix (ou WhatsApp)
+  const metodo = metodoBase === 'INFINITEPAY' && cartaoAbaixoDoMinimo ? (recursos.pix ? 'PIX' : 'WHATSAPP') : metodoBase
   const exigeEmail = metodo === 'MERCADO_PAGO' || (metodo === 'PIX' && recursos.pix === 'MERCADO_PAGO')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
@@ -257,12 +261,14 @@ export default function Checkout() {
                 </label>
               )}
               {metodoCartao && (
-                <label className={`opcao ${metodo === metodoCartao ? 'ativa' : ''}`}>
-                  <input type="radio" name="metodo" checked={metodo === metodoCartao} onChange={() => setMetodo(metodoCartao)} />
+                <label className={`opcao ${metodo === metodoCartao ? 'ativa' : ''} ${cartaoAbaixoDoMinimo ? 'indisponivel' : ''}`}>
+                  <input type="radio" name="metodo" checked={metodo === metodoCartao} onChange={() => setMetodo(metodoCartao)} disabled={cartaoAbaixoDoMinimo} />
                   <span>
                     <strong>Cartão de crédito</strong>
                     <small>
-                      {metodoCartao === 'INFINITEPAY'
+                      {cartaoAbaixoDoMinimo
+                        ? 'Disponível para compras a partir de R$ 1,00.'
+                        : metodoCartao === 'INFINITEPAY'
                         ? 'Pagamento seguro pela InfinitePay (você será levada à página de pagamento).'
                         : 'Pagamento seguro pelo Mercado Pago (também aceita Pix e boleto).'}
                     </small>

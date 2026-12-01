@@ -38,3 +38,6 @@
 
 .checkout-resumo li.indisponivel img { opacity: 0.45; }
 .checkout-resumo li.indisponivel .resumo-nome { text-decoration: line-through; }
+
+.opcao.indisponivel { opacity: 0.55; cursor: not-allowed; }
+.opcao.indisponivel input { cursor: not-allowed; }
