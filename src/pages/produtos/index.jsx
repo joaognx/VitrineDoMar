@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL, formatarPreco } from "../../config.js";
 import { useCarrinho } from "../../contexts/carrinho.js";
 import NaoEncontrada from "../naoencontrada/index.jsx";
+import { esgotado, saldoTamanho } from "../../lib/estoque.js";
+import { useLoja, linkWhatsAppLoja } from "../../contexts/loja.js";
 
 // O key faz a página reiniciar do zero ao navegar de um produto para outro.
 export default function PaginaProduto() {
@@ -13,7 +15,8 @@ export default function PaginaProduto() {
 
 function DetalheProduto({ prodslug }) {
     const navigate = useNavigate();
-    const { adicionar } = useCarrinho();
+    const { adicionar, itens } = useCarrinho();
+    const loja = useLoja();
 
     const [produto, setProduto] = useState(null);
     const [estado, setEstado] = useState("carregando"); // carregando | ok | inexistente | erro
@@ -35,7 +38,9 @@ function DetalheProduto({ prodslug }) {
                 setProduto(data);
                 setEstado("ok");
                 document.title = `${data.title} – Vitrine do Mar`;
-                if (data.sizes?.length === 1) setTamanho(data.sizes[0]);
+                // Já seleciona quando só há um tamanho disponível
+                const livres = (data.sizes || []).filter(s => saldoTamanho(data, s) > 0);
+                if (livres.length === 1) setTamanho(livres[0]);
             })
             .catch(() => ativo && setEstado("erro"));
 
@@ -62,6 +67,11 @@ function DetalheProduto({ prodslug }) {
 
     const listaFotos = produto.images?.length ? produto.images : [produto.image];
     const precisaTamanho = produto.sizes?.length > 0;
+    const semEstoque = esgotado(produto);
+    // Quanto ainda dá para colocar na sacola (desconta o que já está nela)
+    const naSacola = itens.filter(i => i.id === produto.id && (i.size || '') === (tamanho || '')).reduce((s, i) => s + i.quantidade, 0);
+    const saldo = precisaTamanho && !tamanho ? Infinity : saldoTamanho(produto, tamanho);
+    const maximo = Math.max(0, Math.min(99, saldo - naSacola));
 
     const handleMouseMove = (e) => {
         const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
@@ -75,7 +85,9 @@ function DetalheProduto({ prodslug }) {
             setAvisoTamanho(true);
             return false;
         }
-        adicionar(produto, tamanho, quantidade, abrirSacola);
+        if (maximo <= 0) return false;
+        adicionar(produto, tamanho, Math.min(quantidade, maximo), abrirSacola);
+        setQuantidade(1);
         return true;
     }
 
@@ -132,35 +144,66 @@ function DetalheProduto({ prodslug }) {
                 <h2 className="produto-preco">{formatarPreco(produto.price)}</h2>
                 <p className="pagamento">Pix, cartão ou combine pelo WhatsApp</p>
 
-                {precisaTamanho && (
+                {semEstoque && (
+                    <div className="aviso-esgotado" role="status">
+                        <strong>Produto esgotado.</strong>
+                        <span>Quer ser avisada quando chegar? Fale com a gente.</span>
+                        <a
+                            className="vm-btn vm-btn-whats"
+                            href={linkWhatsAppLoja(loja, `Olá! Tenho interesse no produto "${produto.title}", que está esgotado. Pode me avisar quando chegar?`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Avise-me pelo WhatsApp
+                        </a>
+                    </div>
+                )}
+
+                {!semEstoque && precisaTamanho && (
                     <div className="escolha-tamanho">
                         <p className="rotulo" id="rotulo-tamanho">
                             Tamanho{tamanho ? `: ${tamanho}` : ""}
                         </p>
                         <div className="vm-tamanhos" role="radiogroup" aria-labelledby="rotulo-tamanho">
-                            {produto.sizes.map(s => (
-                                <button
-                                    key={s}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={tamanho === s}
-                                    className={`vm-tamanho ${tamanho === s ? "ativo" : ""}`}
-                                    onClick={() => { setTamanho(s); setAvisoTamanho(false); }}
-                                >
-                                    {s}
-                                </button>
-                            ))}
+                            {produto.sizes.map(s => {
+                                const acabou = saldoTamanho(produto, s) <= 0;
+                                return (
+                                    <button
+                                        key={s}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={tamanho === s}
+                                        aria-disabled={acabou}
+                                        disabled={acabou}
+                                        title={acabou ? "Esgotado" : undefined}
+                                        className={`vm-tamanho ${tamanho === s ? "ativo" : ""} ${acabou ? "esgotado" : ""}`}
+                                        onClick={() => { setTamanho(s); setAvisoTamanho(false); setQuantidade(1); }}
+                                    >
+                                        {s}
+                                        {acabou && <span className="sr-only"> (esgotado)</span>}
+                                    </button>
+                                );
+                            })}
                         </div>
                         {avisoTamanho && <p className="aviso-tamanho" role="alert">Escolha um tamanho para continuar.</p>}
                     </div>
                 )}
 
+                {!semEstoque && (<>
+                {Number.isFinite(saldo) && saldo > 0 && saldo <= 3 && maximo > 0 && (
+                    <p className="ultimas-unidades">
+                        {saldo === 1 ? "Última unidade" : `Últimas ${saldo} unidades`}{precisaTamanho ? ` no tamanho ${tamanho}` : ""}!
+                    </p>
+                )}
+                {Number.isFinite(saldo) && naSacola > 0 && maximo === 0 && (
+                    <p className="ultimas-unidades">Você já colocou todas as unidades disponíveis na sacola.</p>
+                )}
                 <div className="escolha-quantidade">
                     <p className="rotulo">Quantidade</p>
                     <div className="quantidade-produto">
                         <button type="button" onClick={() => setQuantidade(q => Math.max(1, q - 1))} aria-label="Diminuir quantidade" disabled={quantidade <= 1}>−</button>
                         <span aria-live="polite">{quantidade}</span>
-                        <button type="button" onClick={() => setQuantidade(q => Math.min(99, q + 1))} aria-label="Aumentar quantidade">+</button>
+                        <button type="button" onClick={() => setQuantidade(q => Math.min(Math.max(1, maximo), q + 1))} aria-label="Aumentar quantidade" disabled={quantidade >= maximo}>+</button>
                     </div>
                 </div>
 
@@ -168,13 +211,15 @@ function DetalheProduto({ prodslug }) {
                     <button
                         className="btn-comprar-prod"
                         onClick={() => { if (colocarNaSacola(false)) navigate("/checkout"); }}
+                        disabled={maximo <= 0}
                     >
                         Comprar agora
                     </button>
-                    <button className="btn-carrinho" onClick={() => colocarNaSacola(true)}>
+                    <button className="btn-carrinho" onClick={() => colocarNaSacola(true)} disabled={maximo <= 0}>
                         Adicionar à sacola
                     </button>
                 </div>
+                </>)}
 
                 {produto.description && (
                     <div className="descricao">

@@ -11,6 +11,7 @@ A API fica no repositório [vitrinedomar-backend](https://github.com/joaognx/vit
 - Busca por nome, categoria ou descrição (ignora acentos)
 - Página de produto com **galeria de fotos**, zoom, escolha de **tamanho** e quantidade. O link funciona direto (pode compartilhar).
 - Sacola lateral, salva no navegador, com contador no ícone
+- "Esgotado" por tamanho, aviso de últimas unidades e "Avise-me pelo WhatsApp"
 - **Checkout** com retirada na loja ou entrega (CEP preenche o endereço automaticamente)
   - **Pedido pelo WhatsApp**: o pedido fica salvo e abre uma mensagem pronta para a loja
   - **Pagamento online (Mercado Pago)**: Pix, cartão e boleto, aparece quando a API tem o token configurado
@@ -24,6 +25,14 @@ A API fica no repositório [vitrinedomar-backend](https://github.com/joaognx/vit
 - **Categorias**: cadastrar, editar e excluir (com proteção para categorias que ainda têm produtos)
 - **Carrossel**: slides da página inicial com imagem para computador e celular, link para produto, categoria ou qualquer site, ordem e "ocultar"
 - **Admins**: tornar admin uma conta já cadastrada (pelo e-mail) e remover acessos
+- **Resumo**: faturamento, lucro bruto, ticket médio, gráfico de vendas por dia, site × loja, formas de pagamento, mais vendidos, entradas e saídas de peças, valor do estoque, alertas de estoque baixo e exportação para Excel
+- **Vender na loja**: venda de balcão em poucos toques (busca, tamanho com saldo, Pix/dinheiro/cartão, desconto). Dá baixa no estoque
+- **Estoque**: quantidade por tamanho, custo médio, aviso de estoque baixo, ajuste de inventário e histórico de cada peça
+- **Compras**: entrada de mercadoria por fornecedor, com custo, atualizando o estoque e o custo médio
+- **Clientes**: contas cadastradas, com quantidade e valor dos pedidos
+- **Dados da loja**: nome, razão social, CNPJ, endereço, horário e contatos usados em todo o site
+- **Textos**: edição de Sobre nós, Trocas e devoluções e Política de privacidade, com barra de formatação, campos automáticos (telefone, CNPJ…), prévia ao vivo e "restaurar texto original"
+- **Produtos**: envio de fotos direto do celular ou do computador (reduzidas automaticamente), estoque inicial e opção de ocultar do site
 
 ## 🎨 Design
 - `src/design.css` concentra as medidas (espaçamentos, larguras, altura do topo), foco visível de teclado, link "Pular para o conteúdo" e o respeito a "reduzir movimento". As cores e a identidade (azul-marinho, bege e branco) não mudam.

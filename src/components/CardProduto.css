@@ -90,3 +90,17 @@
   .card-produto .preco { font-size: 1.02rem; }
   .btn-sacola { font-size: 0.85rem; padding: 0 var(--esp-2); }
 }
+
+/* Esgotado */
+.card-foto { position: relative; }
+.selo-esgotado {
+  position: absolute; top: 10px; left: 10px; z-index: 1;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); color: #1a365d;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.card-produto.esgotado .card-foto img { opacity: 0.55; filter: grayscale(0.4); }
+.btn-sacola.btn-esgotado { background: #fff; color: #6b7a8c; border-color: #ccd3dc; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-sacola.btn-esgotado:hover { background: #f4f6f9; border-color: #ccd3dc; }
+}

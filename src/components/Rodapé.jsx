@@ -1,5 +1,6 @@
 import "./Rodapé.css";
 import { Link } from "react-router-dom";
+import { useLoja, linkWhatsAppLoja } from "../contexts/loja.js";
 
 const ajuda = [
   { nome: "Sobre nós", link: "/sobre" },
@@ -8,12 +9,20 @@ const ajuda = [
   { nome: "Política de privacidade", link: "/priv" },
 ];
 
-const contatos = [
-  { nome: "WhatsApp", link: "https://api.whatsapp.com/send/?phone=5599984579458&text=Ol%C3%A1%2C+Vitrine+do+Mar&type=phone_number&app_absent=0" },
-  { nome: "Instagram", link: "https://www.instagram.com/lojavitrinedomar/" },
-];
-
 export default function Rodape() {
+  const loja = useLoja();
+  const tel = loja.telefone.replace(/\D/g, "");
+  const contatos = [
+    loja.whatsapp && { nome: "WhatsApp", link: linkWhatsAppLoja(loja, `Olá, ${loja.nome}!`) },
+    loja.instagram && { nome: "Instagram", link: `https://www.instagram.com/${loja.instagram}/` },
+  ].filter(Boolean);
+
+  // Identificação exigida para lojas online (Decreto 7.962/2013)
+  const identificacao = [
+    loja.razaoSocial || loja.nome,
+    loja.documento && `${loja.documento.replace(/\D/g, "").length > 11 ? "CNPJ" : "CPF"} ${loja.documento}`,
+  ].filter(Boolean).join(" · ");
+
   return (
     <footer className="rodape">
       <div className="menu-ajuda">
@@ -39,21 +48,26 @@ export default function Rodape() {
                 </a>
               </li>
             ))}
+            {loja.email && (
+              <li><a href={`mailto:${loja.email}`} className="menu-link">{loja.email}</a></li>
+            )}
           </ul>
         </div>
 
         <div className="menu-coluna">
           <h2>Loja física</h2>
           <address>
-            Avenida Manoel Matias<br />
-            Bernardo do Mearim – MA<br />
-            <a href="tel:+5599984579458" className="menu-link">(99) 98457-9458</a>
+            {loja.endereco}<br />
+            {[loja.cidade, loja.uf].filter(Boolean).join(" – ")}{loja.cep && <> · CEP {loja.cep}</>}<br />
+            {loja.horario && <>{loja.horario}<br /></>}
+            {loja.telefone && <a href={`tel:+55${tel}`} className="menu-link">{loja.telefone}</a>}
           </address>
         </div>
       </div>
 
       <div className="rodape-legal">
-        <p>© {new Date().getFullYear()} Vitrine do Mar. Todos os direitos reservados.</p>
+        <p>{identificacao}</p>
+        <p>© {new Date().getFullYear()} {loja.nome}. Todos os direitos reservados.</p>
       </div>
     </footer>
   );

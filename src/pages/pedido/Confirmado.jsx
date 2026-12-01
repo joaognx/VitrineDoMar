@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { formatarPreco, linkWhatsApp } from '../../config.js'
+import { formatarPreco } from '../../config.js'
+import { useLoja, linkWhatsAppLoja } from '../../contexts/loja.js'
 import { useAuth } from '../../contexts/auth.js'
 import './style.css'
 
 export default function PedidoConfirmado() {
   const { state } = useLocation()
   const { usuario } = useAuth()
+  const loja = useLoja()
 
   useEffect(() => { document.title = 'Pedido recebido – Vitrine do Mar' }, [])
 
@@ -22,7 +24,7 @@ export default function PedidoConfirmado() {
         pagamento e a {pedido.entrega === 'ENTREGA' ? 'entrega' : 'retirada'}.
       </p>
 
-      <a href={linkWhatsApp(mensagem)} target="_blank" rel="noopener noreferrer" className="vm-btn vm-btn-whats vm-btn-bloco">
+      <a href={linkWhatsAppLoja(loja, mensagem)} target="_blank" rel="noopener noreferrer" className="vm-btn vm-btn-whats vm-btn-bloco">
         Enviar pedido no WhatsApp
       </a>
 

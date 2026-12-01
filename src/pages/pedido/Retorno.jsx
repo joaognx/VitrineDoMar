@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api.js'
-import { formatarPreco, linkWhatsApp } from '../../config.js'
+import { formatarPreco } from '../../config.js'
+import { useLoja, linkWhatsAppLoja } from '../../contexts/loja.js'
 import { useCarrinho } from '../../contexts/carrinho.js'
 import { useAuth } from '../../contexts/auth.js'
 import './style.css'
@@ -11,6 +12,7 @@ export default function PedidoRetorno() {
   const [params] = useSearchParams()
   const { limpar } = useCarrinho()
   const { usuario } = useAuth()
+  const loja = useLoja()
   const [pedido, setPedido] = useState(null)
   const [carregando, setCarregando] = useState(true)
 
@@ -59,7 +61,7 @@ export default function PedidoRetorno() {
         <a
           className="vm-btn vm-btn-whats vm-btn-bloco"
           target="_blank" rel="noopener noreferrer"
-          href={linkWhatsApp(`Olá! Acabei de pagar o pedido #${codigo || ''} pelo site.`)}
+          href={linkWhatsAppLoja(loja, `Olá! Acabei de pagar o pedido #${codigo || ''} pelo site.`)}
         >
           Falar com a loja no WhatsApp
         </a>

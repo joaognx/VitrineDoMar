@@ -5,6 +5,7 @@ import './index.css'
 
 import AuthProvider from './contexts/AuthProvider.jsx'
 import CarrinhoProvider from './contexts/CarrinhoProvider.jsx'
+import LojaProvider from './contexts/LojaProvider.jsx'
 import Layout from './components/Layout.jsx'
 
 import Initial from './pages/initial/index.jsx'
@@ -53,10 +54,12 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
-      <CarrinhoProvider>
-        <RouterProvider router={router} />
-      </CarrinhoProvider>
-    </AuthProvider>
+    <LojaProvider>
+      <AuthProvider>
+        <CarrinhoProvider>
+          <RouterProvider router={router} />
+        </CarrinhoProvider>
+      </AuthProvider>
+    </LojaProvider>
   </StrictMode>,
 )
