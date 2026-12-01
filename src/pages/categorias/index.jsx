@@ -7,6 +7,7 @@ import Esqueleto from '../../components/Esqueleto';
 import NaoEncontrada from '../naoencontrada/index.jsx';
 import { API_URL } from '../../config.js';
 import { filtrarEOrdenar, tamanhosDisponiveis } from '../../lib/filtrar.js';
+import { useRestaurarRolagem } from '../../lib/rolagem.js';
 
 import './style.css';
 
@@ -24,6 +25,7 @@ function PaginaCategoria({ slug }) {
   const [maxPreco, setMaxPreco] = useState("");
   const [ordem, setOrdem] = useState("recentes");
   const [estado, setEstado] = useState("carregando"); // carregando | ok | inexistente | erro
+  useRestaurarRolagem(estado === "ok");
 
   useEffect(() => {
     let ativo = true;

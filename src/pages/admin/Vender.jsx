@@ -3,6 +3,7 @@ import { api } from '../../lib/api.js'
 import { formatarPreco, METODOS_PAGAMENTO } from '../../config.js'
 import { rotuloTamanho } from './comum.js'
 import BuscaProduto from './BuscaProduto.jsx'
+import QrPix from '../../components/QrPix.jsx'
 
 const METODOS = ['PIX', 'DINHEIRO', 'CARTAO_DEBITO', 'CARTAO_CREDITO']
 const saldoDe = (p, size) => (p.controlaEstoque ? p.estoque.find((e) => e.size === (size || ''))?.quantidade ?? 0 : Infinity)
@@ -20,6 +21,7 @@ export default function AdminVender() {
   const [erro, setErro] = useState('')
   const [ok, setOk] = useState(null)
   const [enviando, setEnviando] = useState(false)
+  const [pix, setPix] = useState(null) // { valor, codigo }
 
   const recarregar = () => api('/produtos/admin/todos').then(setProdutos).catch((e) => setErro(e.message))
   useEffect(() => { recarregar() }, [])
@@ -49,6 +51,17 @@ export default function AdminVender() {
 
   const subtotal = itens.reduce((s, i) => s + numero(i.preco) * i.quantidade, 0)
   const total = Math.max(0, subtotal - numero(desconto))
+
+  // QR Code do Pix da loja com o valor exato da venda, para o cliente escanear
+  async function mostrarPix() {
+    setErro('')
+    try {
+      const r = await api(`/config/pix?valor=${total.toFixed(2)}&txid=BALCAO`)
+      setPix({ valor: total, codigo: r.copiaECola })
+    } catch (e) {
+      setErro(e.message)
+    }
+  }
 
   async function finalizar() {
     setErro('')
@@ -169,7 +182,19 @@ export default function AdminVender() {
             {numero(desconto) > 0 && <div><dt>Desconto</dt><dd>−{formatarPreco(Math.min(numero(desconto), subtotal))}</dd></div>}
             <div className="total"><dt>Total</dt><dd>{formatarPreco(total)}</dd></div>
           </dl>
-          <button type="button" className="vm-btn vm-btn-bloco" disabled={itens.length === 0 || enviando} onClick={finalizar}>
+          {metodo === 'PIX' && total > 0 && (
+            pix && Math.abs(pix.valor - total) < 0.005 ? (
+              <div className="balcao-pix">
+                <p className="vm-ajuda">Peça para o cliente escanear. Confira o Pix no app do banco antes de registrar a venda.</p>
+                <QrPix codigo={pix.codigo} tamanho={200} />
+              </div>
+            ) : (
+              <button type="button" className="vm-btn vm-btn-sec vm-btn-bloco balcao-pix-botao" onClick={mostrarPix}>
+                Mostrar QR Code Pix de {formatarPreco(total)}
+              </button>
+            )
+          )}
+          <button type="button" className="vm-btn vm-btn-bloco" disabled={itens.length === 0 || enviando} onClick={() => { setPix(null); finalizar() }}>
             {enviando ? 'Registrando…' : 'Registrar venda'}
           </button>
         </aside>

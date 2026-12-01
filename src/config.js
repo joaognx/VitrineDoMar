@@ -15,6 +15,7 @@ export const METODOS_PAGAMENTO = {
   PIX: 'Pix',
   CARTAO_CREDITO: 'Cartão de crédito',
   CARTAO_DEBITO: 'Cartão de débito',
+  INFINITEPAY: 'InfinitePay',
 }
 
 export const STATUS_PEDIDO = {

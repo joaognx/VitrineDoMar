@@ -349,3 +349,30 @@
 .fotos-link summary { cursor: pointer; color: var(--vm-suave); min-height: 32px; display: inline-flex; align-items: center; }
 .fotos-link-campo { display: flex; flex-direction: column; gap: 4px; margin-top: var(--esp-2); }
 .fotos-link-campo input { padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; }
+
+/* ---------- Listas ordenáveis ---------- */
+.lista-ordenada { list-style: none; padding: 0; margin: 0; }
+.posicao {
+  width: 28px; height: 28px; border-radius: 50%; background: #eef1f5; color: #1a365d;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.selo-popular {
+  display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; vertical-align: middle;
+  background: #f4e4b7; color: #1a365d; font-size: 0.72rem; font-weight: 700;
+}
+.admin-secao + .admin-secao { margin-top: var(--esp-10); padding-top: var(--esp-6); border-top: 1px solid var(--vm-borda); }
+.admin-secao > h2 { margin-top: 0; }
+.novidades-modo { margin-bottom: var(--esp-4); }
+.aviso-item { color: #8a5a00; font-weight: 600; }
+
+/* ---------- Pagamentos (Dados da loja) ---------- */
+.config-pagamentos .cartao-titulo { margin: var(--esp-4) 0 var(--esp-2); }
+.pagamentos-ativos { background: #f4f7fb; padding: var(--esp-3); border-radius: 8px; color: #1a365d; }
+.config-pagamentos code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+.campo-curto-medio input { max-width: 260px; }
+
+.balcao-pix { margin-bottom: var(--esp-4); padding: var(--esp-3); border: 1px solid var(--vm-borda); border-radius: 10px; }
+.balcao-pix-botao { margin-bottom: var(--esp-3); }
+
+.admin-tag-aviso { background: #fcf3cf; color: #6b4f00; font-weight: 600; }

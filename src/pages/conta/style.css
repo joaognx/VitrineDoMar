@@ -11,3 +11,5 @@
 .conta-pedido li span:nth-child(2) { flex: 1; }
 .conta-pedido footer { border-top: 1px solid var(--vm-borda); padding-top: 12px; }
 .conta-dados { max-width: 560px; }
+
+.conta-pagar { margin-top: var(--esp-3); }

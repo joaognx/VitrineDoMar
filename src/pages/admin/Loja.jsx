@@ -25,6 +25,87 @@ const CAMPOS = [
   ] },
 ]
 
+const TIPOS_CHAVE = [
+  { id: 'CPF', nome: 'CPF' }, { id: 'CNPJ', nome: 'CNPJ' }, { id: 'TELEFONE', nome: 'Celular' },
+  { id: 'EMAIL', nome: 'E-mail' }, { id: 'ALEATORIA', nome: 'Chave aleatória' },
+]
+
+function descreverAtivos(recursos) {
+  if (!recursos) return ''
+  const partes = []
+  if (recursos.pix) partes.push(`Pix (${recursos.pix === 'CHAVE' ? 'chave da loja' : 'Mercado Pago'})`)
+  if (recursos.cartao) partes.push(`Cartão (${recursos.cartao === 'INFINITEPAY' ? 'InfinitePay' : 'Mercado Pago'})`)
+  partes.push('Combinar pelo WhatsApp')
+  return partes.join(' · ')
+}
+
+// Formas de pagamento do site
+function Pagamentos({ form, setForm }) {
+  const alterar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
+  const mp = form.integracoes?.mercadoPago
+  return (
+    <fieldset className="config-grupo config-pagamentos">
+      <legend>Pagamentos</legend>
+      <p className="vm-ajuda pagamentos-ativos"><strong>No site agora:</strong> {descreverAtivos(form.recursos)}</p>
+
+      <h3 className="cartao-titulo">Pix</h3>
+      <div className="config-campos">
+        <div className="vm-campo">
+          <label htmlFor="cf-pixProvedor">Como receber o Pix</label>
+          <select id="cf-pixProvedor" value={form.pixProvedor || 'CHAVE'} onChange={alterar('pixProvedor')}>
+            <option value="CHAVE">Na chave Pix da loja (sem taxa, confirmação pelo comprovante)</option>
+            <option value="MERCADO_PAGO" disabled={!mp}>Pelo Mercado Pago (confirmação automática){!mp ? ' – não configurado' : ''}</option>
+            <option value="DESLIGADO">Não oferecer Pix no site</option>
+          </select>
+        </div>
+        <div className="vm-campo">
+          <label htmlFor="cf-pixTipoChave">Tipo da chave Pix</label>
+          <select id="cf-pixTipoChave" value={form.pixTipoChave || ''} onChange={alterar('pixTipoChave')}>
+            <option value="">Selecione…</option>
+            {TIPOS_CHAVE.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
+          </select>
+        </div>
+        <div className="vm-campo">
+          <label htmlFor="cf-pixChave">Chave Pix da loja</label>
+          <input id="cf-pixChave" value={form.pixChave || ''} onChange={alterar('pixChave')} placeholder="Ex.: (99) 98457-9458" spellCheck={false} />
+          <span className="vm-ajuda">Também é usada no QR Code das vendas no balcão.</span>
+        </div>
+        <div className="vm-campo">
+          <label htmlFor="cf-pixNome">Nome do recebedor</label>
+          <input id="cf-pixNome" value={form.pixNome || ''} onChange={alterar('pixNome')} placeholder={form.nome} maxLength={40} />
+          <span className="vm-ajuda">Como aparece no app do banco do cliente (até 25 letras, sem acentos).</span>
+        </div>
+        <div className="vm-campo campo-curto-medio">
+          <label htmlFor="cf-pixCidade">Cidade do recebedor</label>
+          <input id="cf-pixCidade" value={form.pixCidade || ''} onChange={alterar('pixCidade')} placeholder={form.cidade} maxLength={30} />
+        </div>
+      </div>
+
+      <h3 className="cartao-titulo">Cartão de crédito</h3>
+      <div className="config-campos">
+        <div className="vm-campo">
+          <label htmlFor="cf-cartaoProvedor">Receber cartão pelo</label>
+          <select id="cf-cartaoProvedor" value={form.cartaoProvedor || 'MERCADO_PAGO'} onChange={alterar('cartaoProvedor')}>
+            <option value="MERCADO_PAGO" disabled={!mp}>Mercado Pago{!mp ? ' (não configurado)' : ''}</option>
+            <option value="INFINITEPAY">InfinitePay</option>
+            <option value="DESLIGADO">Não oferecer cartão no site</option>
+          </select>
+        </div>
+        <div className="vm-campo">
+          <label htmlFor="cf-infinitePayHandle">InfiniteTag da InfinitePay</label>
+          <input id="cf-infinitePayHandle" value={form.infinitePayHandle || ''} onChange={alterar('infinitePayHandle')} placeholder="sua-tag (sem o $)" spellCheck={false} />
+          <span className="vm-ajuda">Está no app da InfinitePay, no seu perfil (ex.: $vitrinedomar → digite vitrinedomar).</span>
+        </div>
+      </div>
+      {!mp && (
+        <p className="vm-ajuda">
+          O Mercado Pago é ligado no servidor (variável <code>MP_ACCESS_TOKEN</code> no Render). Enquanto não estiver configurado, as opções dele ficam indisponíveis.
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
 export default function AdminLoja() {
   const [form, setForm] = useState(null)
   const [erro, setErro] = useState('')
@@ -39,7 +120,8 @@ export default function AdminLoja() {
     setOk(false)
     setSalvando(true)
     try {
-      setForm(await api('/config', { method: 'PUT', body: form }))
+      const salvo = await api('/config', { method: 'PUT', body: form })
+      setForm((f) => ({ ...f, ...salvo }))
       setOk(true)
       window.dispatchEvent(new Event('loja-atualizada'))
     } catch (err) {
@@ -82,6 +164,8 @@ export default function AdminLoja() {
           </div>
         </fieldset>
       ))}
+      <Pagamentos form={form} setForm={setForm} />
+
       {erro && <div className="vm-erro" role="alert">{erro}</div>}
       {ok && <div className="vm-ok" role="status">Dados salvos. O site já foi atualizado.</div>}
       <div className="admin-form-acoes">

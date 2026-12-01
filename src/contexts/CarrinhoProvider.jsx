@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CarrinhoContext, chaveItem } from './carrinho.js'
+import { api } from '../lib/api.js'
+import { formatarPreco } from '../config.js'
 
 const STORAGE_KEY = 'carrinho'
 
@@ -19,6 +21,10 @@ function carregar() {
 export default function CarrinhoProvider({ children }) {
   const [itens, setItens] = useState(carregar)
   const [aberto, setAberto] = useState(false)
+  // Avisos por item (preço mudou, quantidade ajustada, esgotado) depois de conferir com a loja
+  const [avisos, setAvisos] = useState({})
+  const itensRef = useRef(itens)
+  useEffect(() => { itensRef.current = itens }, [itens])
 
   useEffect(() => {
     try {
@@ -63,8 +69,52 @@ export default function CarrinhoProvider({ children }) {
       .filter((i) => i.quantidade > 0))
   }, [])
 
-  const remover = useCallback((chave) => setItens((atual) => atual.filter((i) => i.chave !== chave)), [])
-  const limpar = useCallback(() => setItens([]), [])
+  const remover = useCallback((chave) => {
+    setItens((atual) => atual.filter((i) => i.chave !== chave))
+    setAvisos((a) => { const n = { ...a }; delete n[chave]; return n })
+  }, [])
+  const limpar = useCallback(() => { setItens([]); setAvisos({}) }, [])
+
+  // Confere preço e estoque atuais de tudo que está na sacola
+  const sincronizar = useCallback(async () => {
+    const atual = itensRef.current
+    const ids = [...new Set(atual.map((i) => i.id))]
+    if (!ids.length) return
+    let dados
+    try {
+      dados = await api(`/produtos/disponibilidade?ids=${ids.join(',')}`)
+    } catch {
+      return // sem conexão: o servidor confere de novo ao finalizar
+    }
+    const porId = new Map(dados.map((p) => [p.id, p]))
+    const novosAvisos = {}
+    const novos = itensRef.current.map((i) => {
+      const p = porId.get(i.id)
+      if (!p || !p.ativo || (p.sizes.length > 0 && !p.sizes.includes(i.size))) {
+        novosAvisos[i.chave] = { tipo: 'erro', texto: 'Este produto não está mais disponível. Remova da sacola para continuar.' }
+        return { ...i, indisponivel: true }
+      }
+      const item = { ...i, title: p.title, image: p.image, slug: p.slug, categoriaSlug: p.categoriaSlug, indisponivel: false }
+      if (p.price !== i.price) {
+        novosAvisos[i.chave] = { tipo: 'info', texto: `O preço mudou de ${formatarPreco(i.price)} para ${formatarPreco(p.price)}.` }
+        item.price = p.price
+      }
+      if (p.controlaEstoque) {
+        const saldo = p.estoque.find((e) => e.size === (i.size || ''))?.quantidade ?? 0
+        if (saldo <= 0) {
+          novosAvisos[i.chave] = { tipo: 'erro', texto: 'Esgotou. Remova da sacola para continuar.' }
+          return { ...item, indisponivel: true }
+        }
+        if (i.quantidade > saldo) {
+          novosAvisos[i.chave] = { tipo: 'info', texto: `Só ${saldo === 1 ? 'resta 1 unidade' : `restam ${saldo} unidades`}; ajustamos a quantidade.` }
+          item.quantidade = saldo
+        }
+      }
+      return item
+    })
+    setItens(novos)
+    setAvisos(novosAvisos)
+  }, [])
 
   const valor = useMemo(() => ({
     itens,
@@ -76,9 +126,12 @@ export default function CarrinhoProvider({ children }) {
     alterarQuantidade,
     remover,
     limpar,
-    total: itens.reduce((s, i) => s + i.price * i.quantidade, 0),
+    sincronizar,
+    avisos,
+    temIndisponivel: itens.some((i) => i.indisponivel),
+    total: itens.filter((i) => !i.indisponivel).reduce((s, i) => s + i.price * i.quantidade, 0),
     quantidadeTotal: itens.reduce((s, i) => s + i.quantidade, 0),
-  }), [itens, aberto, adicionar, alterarQuantidade, remover, limpar])
+  }), [itens, aberto, adicionar, alterarQuantidade, remover, limpar, sincronizar, avisos])
 
   return <CarrinhoContext.Provider value={valor}>{children}</CarrinhoContext.Provider>
 }

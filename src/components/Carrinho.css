@@ -182,3 +182,11 @@
 @media (prefers-reduced-motion: reduce) {
   .carrinho-lateral, .carrinho-lateral.ativo { transition: none; }
 }
+
+/* Itens conferidos com a loja */
+.item-carrinho.indisponivel img { opacity: 0.45; filter: grayscale(0.6); }
+.item-carrinho.indisponivel .quantidade { display: none; }
+.aviso-item-sacola { font-size: 0.82rem; font-weight: 600; margin: 6px 0 0; line-height: 1.35; }
+.aviso-item-sacola.info { color: #8a5a00; }
+.aviso-item-sacola.erro { color: var(--vm-erro); }
+.finalizar:disabled { opacity: 0.5; cursor: not-allowed; }

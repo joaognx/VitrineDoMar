@@ -9,7 +9,7 @@ import AdminProdutos from './Produtos.jsx'
 import AdminEstoque from './Estoque.jsx'
 import AdminCompras from './Compras.jsx'
 import AdminCategorias from './Categorias.jsx'
-import AdminCarrossel from './Carrossel.jsx'
+import AdminPaginaInicial from './PaginaInicial.jsx'
 import AdminClientes from './Clientes.jsx'
 import AdminAdmins from './Admins.jsx'
 import AdminLoja from './Loja.jsx'
@@ -23,7 +23,7 @@ const ABAS = [
   { id: 'estoque', nome: 'Estoque', Componente: AdminEstoque },
   { id: 'compras', nome: 'Compras', Componente: AdminCompras },
   { id: 'categorias', nome: 'Categorias', Componente: AdminCategorias },
-  { id: 'carrossel', nome: 'Carrossel', Componente: AdminCarrossel },
+  { id: 'inicio', nome: 'Página inicial', Componente: AdminPaginaInicial },
   { id: 'textos', nome: 'Textos', Componente: AdminTextos },
   { id: 'clientes', nome: 'Clientes', Componente: AdminClientes },
   { id: 'admins', nome: 'Admins', Componente: AdminAdmins },
@@ -34,7 +34,9 @@ export default function Admin() {
   const { usuario, carregando, isAdmin } = useAuth()
   // A aba fica na URL (?aba=produtos): recarregar a página mantém a aba aberta.
   const [params, setParams] = useSearchParams()
-  const aba = ABAS.find(a => a.id === params.get('aba')) || ABAS[0]
+  // ?aba=carrossel (endereço antigo) abre a Página inicial
+  const pedida = params.get('aba') === 'carrossel' ? 'inicio' : params.get('aba')
+  const aba = ABAS.find(a => a.id === pedida) || ABAS[0]
   const irPara = (id) => setParams(id === ABAS[0].id ? {} : { aba: id })
 
   useEffect(() => { document.title = `${aba.nome} – Painel da loja` }, [aba.nome])

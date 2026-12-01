@@ -8,7 +8,7 @@ export default function Popular() {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_URL}/categorias?limit=4`)
+    fetch(`${API_URL}/categorias?comProdutos=1&limit=4`)
       .then(res => res.json())
       .then(json => setCategories(Array.isArray(json) ? json : []))
       .catch(err => console.error("Erro ao carregar categorias:", err))

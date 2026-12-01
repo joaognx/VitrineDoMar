@@ -5,6 +5,7 @@ import Esqueleto from '../../components/Esqueleto.jsx';
 import Filtros from '../../components/Filtros.jsx';
 import { API_URL } from '../../config.js';
 import { filtrarEOrdenar, tamanhosDisponiveis } from '../../lib/filtrar.js';
+import { useRestaurarRolagem } from '../../lib/rolagem.js';
 import "./style.css"
 
 export default function PaginaBusca() {
@@ -19,6 +20,7 @@ function ResultadosBusca({ termo }) {
   const [minPreco, setMinPreco] = useState("");
   const [maxPreco, setMaxPreco] = useState("");
   const [ordem, setOrdem] = useState("recentes");
+  useRestaurarRolagem(!loading);
 
   useEffect(() => {
     let ativo = true;

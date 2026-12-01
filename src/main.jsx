@@ -19,10 +19,12 @@ import PaginaProduto from './pages/produtos/index.jsx'
 import Checkout from './pages/checkout/index.jsx'
 import PedidoConfirmado from './pages/pedido/Confirmado.jsx'
 import PedidoRetorno from './pages/pedido/Retorno.jsx'
+import PedidoPagamento from './pages/pedido/Pagamento.jsx'
 import Login from './pages/login/index.jsx'
 import Conta from './pages/conta/index.jsx'
 import Admin from './pages/admin/index.jsx'
 import NaoEncontrada from './pages/naoencontrada/index.jsx'
+import PaginaTexto from './components/PaginaTexto.jsx'
 
 // Camada de design (espaçamentos, foco, responsividade). Fica por último para valer sobre os demais estilos.
 import './design.css'
@@ -37,6 +39,7 @@ const router = createBrowserRouter([
       { path: '/troca', element: <Trocas /> },
       { path: '/ctt', element: <Contato /> },
       { path: '/priv', element: <Privacidade /> },
+      { path: '/medidas', element: <PaginaTexto slug="medidas" /> },
       { path: '/categoria/:slug', element: <Categoria /> },
       { path: '/categoria/:slug/:prodslug', element: <PaginaProduto /> },
       { path: '/produto/:prodslug', element: <PaginaProduto /> },
@@ -44,6 +47,7 @@ const router = createBrowserRouter([
       { path: '/checkout', element: <Checkout /> },
       { path: '/pedido/confirmado', element: <PedidoConfirmado /> },
       { path: '/pedido/retorno', element: <PedidoRetorno /> },
+      { path: '/pedido/:id/pagamento', element: <PedidoPagamento /> },
       { path: '/login', element: <Login /> },
       { path: '/conta', element: <Conta /> },
       { path: '/admin', element: <Admin /> },

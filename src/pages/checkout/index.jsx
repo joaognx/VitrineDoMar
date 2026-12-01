@@ -23,7 +23,7 @@ function mascaraCep(v) {
 }
 
 export default function Checkout() {
-  const { itens, total, limpar } = useCarrinho()
+  const { itens, total, limpar, sincronizar, avisos, temIndisponivel, abrir } = useCarrinho()
   const { usuario } = useAuth()
   const navigate = useNavigate()
   const loja = useLoja()
@@ -38,16 +38,22 @@ export default function Checkout() {
   }
   const [entrega, setEntrega] = useState('RETIRADA')
   const [endereco, setEndereco] = useState(ENDERECO_VAZIO)
-  const [metodo, setMetodo] = useState('WHATSAPP')
-  const [mercadoPago, setMercadoPago] = useState(false)
+  // Formas ativas nos Dados da loja; o Pix vem selecionado quando existe
+  const recursos = loja.recursos || {}
+  const [metodoEscolhido, setMetodo] = useState(null)
+  const metodo = metodoEscolhido ?? (recursos.pix ? 'PIX' : 'WHATSAPP')
+  const metodoCartao = recursos.cartao === 'INFINITEPAY' ? 'INFINITEPAY' : recursos.cartao === 'MERCADO_PAGO' ? 'MERCADO_PAGO' : null
+  const exigeEmail = metodo === 'MERCADO_PAGO' || (metodo === 'PIX' && recursos.pix === 'MERCADO_PAGO')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   // Depois de enviar, a sacola é esvaziada: não mostra "sacola vazia" no caminho para a confirmação.
   const [concluido, setConcluido] = useState(false)
 
+  // Confere preço e estoque atuais ao abrir o checkout
+  useEffect(() => { sincronizar() }, [sincronizar])
+
   useEffect(() => {
     document.title = 'Finalizar compra – Vitrine do Mar'
-    api('/pedidos/config').then(c => setMercadoPago(Boolean(c.mercadoPago))).catch(() => {})
   }, [])
 
   const alterar = (campo) => (e) => setDados({ ...editados, [campo]: e.target.value })
@@ -89,9 +95,16 @@ export default function Checkout() {
         },
       })
 
-      if (metodo === 'MERCADO_PAGO' && checkoutUrl) {
+      if ((metodo === 'MERCADO_PAGO' || metodo === 'INFINITEPAY') && checkoutUrl) {
         // A sacola só é limpa quando o pagamento for aprovado (página de retorno).
         window.location.href = checkoutUrl
+        return
+      }
+
+      if (metodo === 'PIX') {
+        setConcluido(true)
+        navigate(`/pedido/${pedido.id}/pagamento`, { replace: true, state: { pedido, mensagem: mensagemWhatsAppPedido(pedido) } })
+        limpar()
         return
       }
 
@@ -149,9 +162,9 @@ export default function Checkout() {
                 />
               </div>
               <div className="vm-campo">
-                <label htmlFor="ck-email">E-mail {metodo === 'MERCADO_PAGO' ? '*' : ''}</label>
+                <label htmlFor="ck-email">E-mail {exigeEmail ? '*' : ''}</label>
                 <input
-                  id="ck-email" type="email" required={metodo === 'MERCADO_PAGO'}
+                  id="ck-email" type="email" required={exigeEmail}
                   value={dados.email} onChange={alterar('email')} autoComplete="email"
                 />
               </div>
@@ -230,6 +243,32 @@ export default function Checkout() {
           <section className="vm-cartao">
             <h2 className="vm-subtitulo">Pagamento</h2>
             <div className="opcoes">
+              {recursos.pix && (
+                <label className={`opcao ${metodo === 'PIX' ? 'ativa' : ''}`}>
+                  <input type="radio" name="metodo" checked={metodo === 'PIX'} onChange={() => setMetodo('PIX')} />
+                  <span>
+                    <strong>Pix</strong>
+                    <small>
+                      {recursos.pix === 'MERCADO_PAGO'
+                        ? 'QR Code na hora, com confirmação automática do pagamento.'
+                        : 'QR Code e código copia e cola na hora. Depois é só enviar o comprovante pelo WhatsApp.'}
+                    </small>
+                  </span>
+                </label>
+              )}
+              {metodoCartao && (
+                <label className={`opcao ${metodo === metodoCartao ? 'ativa' : ''}`}>
+                  <input type="radio" name="metodo" checked={metodo === metodoCartao} onChange={() => setMetodo(metodoCartao)} />
+                  <span>
+                    <strong>Cartão de crédito</strong>
+                    <small>
+                      {metodoCartao === 'INFINITEPAY'
+                        ? 'Pagamento seguro pela InfinitePay (você será levada à página de pagamento).'
+                        : 'Pagamento seguro pelo Mercado Pago (também aceita Pix e boleto).'}
+                    </small>
+                  </span>
+                </label>
+              )}
               <label className={`opcao ${metodo === 'WHATSAPP' ? 'ativa' : ''}`}>
                 <input type="radio" name="metodo" checked={metodo === 'WHATSAPP'} onChange={() => setMetodo('WHATSAPP')} />
                 <span>
@@ -237,15 +276,6 @@ export default function Checkout() {
                   <small>Enviamos seu pedido para a loja e vocês combinam o pagamento (Pix, cartão ou dinheiro na retirada).</small>
                 </span>
               </label>
-              {mercadoPago && (
-                <label className={`opcao ${metodo === 'MERCADO_PAGO' ? 'ativa' : ''}`}>
-                  <input type="radio" name="metodo" checked={metodo === 'MERCADO_PAGO'} onChange={() => setMetodo('MERCADO_PAGO')} />
-                  <span>
-                    <strong>Pagar agora online</strong>
-                    <small>Pix, cartão de crédito ou boleto pelo Mercado Pago, com ambiente seguro.</small>
-                  </span>
-                </label>
-              )}
             </div>
           </section>
         </div>
@@ -254,11 +284,12 @@ export default function Checkout() {
           <h2 className="vm-subtitulo">Resumo</h2>
           <ul>
             {itens.map(i => (
-              <li key={i.chave}>
+              <li key={i.chave} className={i.indisponivel ? 'indisponivel' : ''}>
                 <img src={i.image} alt="" />
                 <div>
                   <span className="resumo-nome">{i.title}</span>
                   <small>{i.size ? `Tam. ${i.size} · ` : ''}{i.quantidade}x {formatarPreco(i.price)}</small>
+                  {avisos[i.chave] && <small className={`aviso-item-sacola ${avisos[i.chave].tipo}`}>{avisos[i.chave].texto}</small>}
                 </div>
                 <strong>{formatarPreco(i.price * i.quantidade)}</strong>
               </li>
@@ -272,8 +303,11 @@ export default function Checkout() {
             <span>Total</span>
             <strong>{formatarPreco(total)}</strong>
           </div>
-          <button type="submit" className={`vm-btn vm-btn-bloco ${metodo === 'WHATSAPP' ? 'vm-btn-whats' : ''}`} disabled={enviando}>
-            {enviando ? 'Enviando...' : metodo === 'WHATSAPP' ? 'Enviar pedido' : 'Ir para o pagamento'}
+          {temIndisponivel && (
+            <p className="vm-erro" role="alert">Há produtos indisponíveis na sacola. <button type="button" className="link-acao" onClick={abrir}>Abra a sacola</button> e remova-os para continuar.</p>
+          )}
+          <button type="submit" className={`vm-btn vm-btn-bloco ${metodo === 'WHATSAPP' ? 'vm-btn-whats' : ''}`} disabled={enviando || temIndisponivel}>
+            {enviando ? 'Enviando…' : { WHATSAPP: 'Enviar pedido', PIX: 'Gerar Pix' }[metodo] || 'Ir para o pagamento'}
           </button>
           <Link to="/" className="resumo-continuar">Continuar comprando</Link>
         </aside>

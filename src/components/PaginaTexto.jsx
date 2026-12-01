@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { useLoja } from '../contexts/loja.js'
 import TextoFormatado from './TextoFormatado.jsx'
+import NaoEncontrada from '../pages/naoencontrada/index.jsx'
 import './PaginaTexto.css'
 
 // Página institucional com texto editável no painel (aba Textos)
@@ -36,6 +37,8 @@ export default function PaginaTexto({ slug }) {
       </main>
     )
   }
+
+  if (pagina.somenteSeEditado && !pagina.personalizado) return <NaoEncontrada />
 
   return (
     <main className="pagina-texto">

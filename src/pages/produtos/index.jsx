@@ -6,8 +6,18 @@ import { useCarrinho } from "../../contexts/carrinho.js";
 import NaoEncontrada from "../naoencontrada/index.jsx";
 import { esgotado, saldoTamanho } from "../../lib/estoque.js";
 import { useLoja, linkWhatsAppLoja } from "../../contexts/loja.js";
+import Relacionados from "../../components/Relacionados.jsx";
+import GuiaTamanhos from "../../components/GuiaTamanhos.jsx";
 
 // O key faz a página reiniciar do zero ao navegar de um produto para outro.
+// Formas de pagamento ativas, em texto: "Pix, cartão de crédito ou combine pelo WhatsApp"
+function textoPagamento(recursos = {}) {
+    const formas = []
+    if (recursos.pix) formas.push('Pix')
+    if (recursos.cartao) formas.push('cartão de crédito')
+    return formas.length ? `${formas.join(', ')} ou combine pelo WhatsApp` : 'Combine o pagamento pelo WhatsApp'
+}
+
 export default function PaginaProduto() {
     const { prodslug } = useParams();
     return <DetalheProduto key={prodslug} prodslug={prodslug} />;
@@ -142,7 +152,7 @@ function DetalheProduto({ prodslug }) {
                 )}
                 <h1>{produto.title}</h1>
                 <h2 className="produto-preco">{formatarPreco(produto.price)}</h2>
-                <p className="pagamento">Pix, cartão ou combine pelo WhatsApp</p>
+                <p className="pagamento">{textoPagamento(loja.recursos)}</p>
 
                 {semEstoque && (
                     <div className="aviso-esgotado" role="status">
@@ -161,9 +171,12 @@ function DetalheProduto({ prodslug }) {
 
                 {!semEstoque && precisaTamanho && (
                     <div className="escolha-tamanho">
-                        <p className="rotulo" id="rotulo-tamanho">
-                            Tamanho{tamanho ? `: ${tamanho}` : ""}
-                        </p>
+                        <div className="rotulo-linha">
+                            <p className="rotulo" id="rotulo-tamanho">
+                                Tamanho{tamanho ? `: ${tamanho}` : ""}
+                            </p>
+                            <GuiaTamanhos />
+                        </div>
                         <div className="vm-tamanhos" role="radiogroup" aria-labelledby="rotulo-tamanho">
                             {produto.sizes.map(s => {
                                 const acabou = saldoTamanho(produto, s) <= 0;
@@ -229,6 +242,8 @@ function DetalheProduto({ prodslug }) {
                 )}
             </div>
             </div>
+
+            <Relacionados produto={produto} />
         </main>
     )
 }

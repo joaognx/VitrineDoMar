@@ -10,8 +10,8 @@ export default function Novidades() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // A API já devolve os produtos do mais recente para o mais antigo.
-    fetch(`${API_URL}/produtos?limit=10`)
+    // Escolhidas no painel (Página inicial → Novidades) ou, sem escolha, as mais recentes.
+    fetch(`${API_URL}/produtos/novidades`)
       .then(res => res.json())
       .then(json => setProdutos(Array.isArray(json) ? json : []))
       .catch(err => console.error("Erro ao carregar novidades:", err))

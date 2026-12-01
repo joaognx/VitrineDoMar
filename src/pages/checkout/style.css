@@ -35,3 +35,6 @@
   .checkout-resumo { position: static; }
   .campo-cep, .campo-num, .campo-uf { flex: 1 1 100px; }
 }
+
+.checkout-resumo li.indisponivel img { opacity: 0.45; }
+.checkout-resumo li.indisponivel .resumo-nome { text-decoration: line-through; }

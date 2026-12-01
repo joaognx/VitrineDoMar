@@ -7,7 +7,7 @@ import { useCarrinho } from '../../contexts/carrinho.js'
 import { useAuth } from '../../contexts/auth.js'
 import './style.css'
 
-// Página para onde o Mercado Pago devolve o cliente após o pagamento.
+// Página para onde o Mercado Pago e a InfinitePay devolvem o cliente após o pagamento.
 export default function PedidoRetorno() {
   const [params] = useSearchParams()
   const { limpar } = useCarrinho()
@@ -16,25 +16,30 @@ export default function PedidoRetorno() {
   const [pedido, setPedido] = useState(null)
   const [carregando, setCarregando] = useState(true)
 
+  const infinitePay = params.get('provedor') === 'infinitepay'
+  const ip = { pedido: params.get('order_nsu'), transacao: params.get('transaction_nsu'), slug: params.get('slug') }
   const paymentId = params.get('payment_id') || params.get('collection_id')
-  const pedidoId = params.get('external_reference')
+  const pedidoId = infinitePay ? ip.pedido : params.get('external_reference')
   const statusMP = params.get('status') || params.get('collection_status')
-  // Quando o cliente volta sem pagar, o Mercado Pago manda payment_id=null.
-  const pagamentoIniciado = Boolean(paymentId && paymentId !== 'null')
+  // Quando o cliente volta sem pagar, o Mercado Pago manda payment_id=null; a InfinitePay não manda transação.
+  const pagamentoIniciado = infinitePay ? Boolean(ip.pedido && ip.transacao && ip.slug) : Boolean(paymentId && paymentId !== 'null')
 
   useEffect(() => {
     document.title = 'Pagamento – Vitrine do Mar'
-    const consulta = pagamentoIniciado
-      ? api(`/pagamentos/confirmar?payment_id=${encodeURIComponent(paymentId)}`)
-      : pedidoId ? api(`/pedidos/${encodeURIComponent(pedidoId)}/resumo`) : Promise.reject()
+    // O status vem sempre da confirmação no servidor (que consulta o provedor), nunca só da URL
+    const consulta = infinitePay && pagamentoIniciado
+      ? api(`/pagamentos/infinitepay/confirmar?${new URLSearchParams({ order_nsu: ip.pedido, transaction_nsu: ip.transacao, slug: ip.slug })}`)
+      : pagamentoIniciado
+        ? api(`/pagamentos/confirmar?payment_id=${encodeURIComponent(paymentId)}`)
+        : pedidoId ? api(`/pedidos/${encodeURIComponent(pedidoId)}/resumo`) : Promise.reject()
 
     consulta
       .then(setPedido)
       .catch(() => setPedido(null))
       .finally(() => setCarregando(false))
-  }, [paymentId, pedidoId, pagamentoIniciado])
+  }, [paymentId, pedidoId, pagamentoIniciado, infinitePay, ip.pedido, ip.transacao, ip.slug])
 
-  const status = pedido?.status || (statusMP === 'approved' ? 'PAGO' : statusMP === 'rejected' ? 'CANCELADO' : 'AGUARDANDO_PAGAMENTO')
+  const status = pedido?.status || (infinitePay ? 'AGUARDANDO_PAGAMENTO' : statusMP === 'approved' ? 'PAGO' : statusMP === 'rejected' ? 'CANCELADO' : 'AGUARDANDO_PAGAMENTO')
 
   useEffect(() => {
     if (!carregando && pagamentoIniciado && (status === 'PAGO' || status === 'AGUARDANDO_PAGAMENTO')) {

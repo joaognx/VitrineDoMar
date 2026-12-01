@@ -1,3 +1,5 @@
+import { esgotado } from './estoque.js'
+
 export function filtrarEOrdenar(produtos, { tamanho, minPreco, maxPreco, ordem }) {
   const lista = produtos.filter(p => {
     const tamanhoOk = !tamanho || p.sizes?.includes(tamanho)
@@ -8,7 +10,8 @@ export function filtrarEOrdenar(produtos, { tamanho, minPreco, maxPreco, ordem }
   if (ordem === 'menor') lista.sort((a, b) => a.price - b.price)
   else if (ordem === 'maior') lista.sort((a, b) => b.price - a.price)
   else if (ordem === 'nome') lista.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'))
-  return lista
+  // sort é estável: só leva os esgotados para o fim
+  return lista.sort((a, b) => Number(esgotado(a)) - Number(esgotado(b)))
 }
 
 // Tamanhos presentes nos produtos, na ordem PP → GG, depois numéricos.

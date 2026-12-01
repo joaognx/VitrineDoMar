@@ -5,7 +5,10 @@ import { useCarrinho } from "../contexts/carrinho.js";
 import { formatarPreco } from "../config.js";
 
 export default function Carrinho() {
-  const { itens, aberto, fechar, alterarQuantidade, remover, total } = useCarrinho();
+  const { itens, aberto, fechar, alterarQuantidade, remover, total, sincronizar, avisos, temIndisponivel } = useCarrinho();
+
+  // Confere preço e estoque sempre que a sacola abre
+  useEffect(() => { if (aberto) sincronizar(); }, [aberto, sincronizar]);
   const navigate = useNavigate();
   const botaoFechar = useRef(null);
   const quantidadeItens = itens.reduce((s, i) => s + i.quantidade, 0);
@@ -57,7 +60,7 @@ export default function Carrinho() {
           <>
             <div className="lista-carrinho">
               {itens.map((item) => (
-                <div className="item-carrinho" key={item.chave}>
+                <div className={`item-carrinho ${item.indisponivel ? "indisponivel" : ""}`} key={item.chave}>
                   <img src={item.image} alt="" width="85" height="106" />
 
                   <div className="info-carrinho">
@@ -80,6 +83,10 @@ export default function Carrinho() {
                       <button onClick={() => alterarQuantidade(item.chave, 1)} aria-label="Aumentar quantidade">+</button>
                     </div>
 
+                    {avisos[item.chave] && (
+                      <p className={`aviso-item-sacola ${avisos[item.chave].tipo}`} role="status">{avisos[item.chave].texto}</p>
+                    )}
+
                     <button className="remover" onClick={() => remover(item.chave)}>
                       Remover
                     </button>
@@ -95,6 +102,7 @@ export default function Carrinho() {
               </div>
               <button
                 className="finalizar"
+                disabled={temIndisponivel}
                 onClick={() => {
                   fechar();
                   navigate("/checkout");

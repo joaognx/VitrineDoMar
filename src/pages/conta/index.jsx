@@ -46,9 +46,15 @@ function ListaPedidos() {
             ))}
           </ul>
           <footer>
-            <span>{p.metodo === 'MERCADO_PAGO' ? 'Pago online' : 'Combinado pelo WhatsApp'} · {p.entrega === 'ENTREGA' ? 'Entrega' : 'Retirada na loja'}</span>
+            <span>{{ WHATSAPP: 'Combinado pelo WhatsApp', PIX: 'Pix', MERCADO_PAGO: 'Mercado Pago', INFINITEPAY: 'InfinitePay' }[p.metodo] || 'Loja física'} · {p.entrega === 'ENTREGA' ? 'Entrega' : 'Retirada na loja'}</span>
             <strong>{formatarPreco(p.total)}</strong>
           </footer>
+          {p.status === 'AGUARDANDO_PAGAMENTO' && p.metodo === 'PIX' && (
+            <Link to={`/pedido/${p.id}/pagamento`} className="vm-btn vm-btn-peq conta-pagar">Ver QR Code Pix</Link>
+          )}
+          {p.status === 'AGUARDANDO_PAGAMENTO' && ['MERCADO_PAGO', 'INFINITEPAY'].includes(p.metodo) && p.checkoutUrl && (
+            <a href={p.checkoutUrl} className="vm-btn vm-btn-peq conta-pagar">Pagar agora</a>
+          )}
         </article>
       ))}
     </div>

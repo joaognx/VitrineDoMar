@@ -89,7 +89,13 @@ export default function AdminPedidos() {
                 {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
                 <span className="admin-tags">
                   <span className="admin-tag">{p.origem === 'LOJA' ? 'Loja física' : 'Site'}</span>
-                  <span className="admin-tag">{METODOS_PAGAMENTO[p.metodo] || p.metodo}</span>
+                  <span className="admin-tag">
+                    {METODOS_PAGAMENTO[p.metodo] || p.metodo}
+                    {p.metodo === 'PIX' && p.origem !== 'LOJA' && (p.provedor === 'MERCADO_PAGO' ? ' · Mercado Pago' : ' · chave da loja')}
+                  </span>
+                  {p.metodo === 'PIX' && p.provedor === 'CHAVE' && p.status === 'AGUARDANDO_PAGAMENTO' && (
+                    <span className="admin-tag admin-tag-aviso">Confira o comprovante e marque como Pago</span>
+                  )}
                 </span>
                 {p.entrega === 'ENTREGA' && p.endereco ? (
                   <address>

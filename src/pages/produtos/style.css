@@ -215,3 +215,19 @@
   background: #f4f7fb; border-radius: 10px; color: #1a365d;
 }
 .btn-comprar-prod:disabled, .btn-carrinho:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Guia de tamanhos */
+.rotulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-3); flex-wrap: wrap; }
+.link-guia {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: none; background: none;
+  color: #154374; font-weight: 600; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.janela-guia { border: none; border-radius: 14px; padding: 0; width: min(560px, calc(100% - 32px)); max-height: 85dvh; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+.janela-guia::backdrop { background: rgba(15, 36, 64, 0.45); }
+.janela-guia-conteudo.pagina-texto { width: auto; padding: var(--esp-5) var(--esp-6) var(--esp-6); font-size: 1rem; }
+.janela-guia-topo { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-3); margin-bottom: var(--esp-3); }
+.janela-guia-topo h2 { margin: 0; font-size: 1.3rem; }
+.janela-guia-topo button { width: 44px; height: 44px; border: none; border-radius: 50%; background: #f0f4f8; color: #1a365d; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* Você também pode gostar */
+.relacionados { margin-top: var(--secao); padding-top: var(--esp-10); border-top: 1px solid var(--vm-borda); }

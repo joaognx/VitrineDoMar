@@ -11,3 +11,17 @@
 .pedido-total { border-top: 1px solid var(--vm-borda); margin-top: 6px; padding-top: 12px; font-size: 1.1rem; }
 .pedido-links { display: flex; justify-content: center; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
 .pedido-links a { color: var(--vm-azul); font-weight: 600; }
+
+/* ---------- Pagamento com Pix ---------- */
+.pagamento-pix .vm-titulo { margin-bottom: var(--esp-2); }
+.pix-valor { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: var(--esp-5) !important; color: var(--vm-suave); }
+.pix-valor span { font-size: 2rem; font-weight: 700; color: #1a365d; font-variant-numeric: tabular-nums; }
+.pix-passos { text-align: left; margin: var(--esp-5) 0 var(--esp-5) var(--esp-5); line-height: 1.6; display: flex; flex-direction: column; gap: var(--esp-2); }
+.pix-aguardando {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--esp-3); border-radius: 10px;
+  background: #f4f7fb; color: #1a365d; font-weight: 600; margin-bottom: var(--esp-4) !important;
+}
+.pix-aguardando small { font-weight: 400; color: var(--vm-suave); }
+.pix-ponto { width: 10px; height: 10px; border-radius: 50%; background: #1a365d; display: inline-block; margin-right: 6px; animation: pulse 1.2s infinite ease-in-out; }
+.pix-itens { margin-top: var(--esp-5); text-align: left; }
+.pix-itens summary { cursor: pointer; color: #1a365d; font-weight: 600; text-align: center; min-height: 36px; }

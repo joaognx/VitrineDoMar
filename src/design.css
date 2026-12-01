@@ -196,3 +196,6 @@ input, select, textarea { font-size: max(16px, 1em); }
     scroll-behavior: auto !important;
   }
 }
+
+/* Campos lado a lado só quando cabem; no celular, um embaixo do outro */
+.vm-linha > .vm-campo { min-width: min(100%, 200px); }

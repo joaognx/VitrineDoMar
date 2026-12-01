@@ -51,7 +51,7 @@ export default function Topo() {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/categorias`)
+    fetch(`${API_URL}/categorias?comProdutos=1`)
       .then((res) => res.json())
       .then((lista) => setCategories(Array.isArray(lista) ? lista : []))
       .catch(() => setCategories([]));

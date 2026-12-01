@@ -64,8 +64,24 @@ export default function AdminCategorias() {
     }
   }
 
+  // Troca de posição e salva a nova ordem
+  async function mover(i, d) {
+    const nova = [...categorias]
+    const j = i + d
+    if (j < 0 || j >= nova.length) return
+    ;[nova[i], nova[j]] = [nova[j], nova[i]]
+    setCategorias(nova)
+    try {
+      await api('/categorias/ordem', { method: 'PUT', body: { ids: nova.map(c => c.id) } })
+    } catch (e) {
+      setErro(e.message)
+    }
+  }
+
   function aoSalvar(salvo) {
-    setCategorias(lista => (lista.some(c => c.id === salvo.id) ? lista.map(c => (c.id === salvo.id ? salvo : c)) : [...lista, salvo]))
+    setCategorias(lista => (lista.some(c => c.id === salvo.id)
+      ? lista.map(c => (c.id === salvo.id ? { ...c, ...salvo } : c))
+      : [...lista, { ...salvo, quantidadeProdutos: 0 }]))
     setEditando(null)
   }
 
@@ -80,29 +96,47 @@ export default function AdminCategorias() {
     )
   }
 
+  // As 4 primeiras que têm produtos visíveis aparecem em "Populares" (categorias vazias são puladas)
+  const populares = new Set((categorias || []).filter(c => c.quantidadeProdutos > 0).slice(0, 4).map(c => c.id))
+
   return (
     <section>
       <div className="admin-barra">
-        <p className="vm-ajuda">As 4 primeiras categorias aparecem em "Populares" na página inicial.</p>
+        <p className="vm-ajuda">
+          Use as setas para escolher a ordem do menu. As <strong>4 primeiras</strong> que têm produtos aparecem em
+          {' '}<strong>Populares</strong>, na página inicial. Categorias sem produtos ficam escondidas no site.
+        </p>
         <button className="vm-btn vm-btn-peq" onClick={() => setEditando('novo')}>+ Nova categoria</button>
       </div>
-      {erro && <div className="vm-erro">{erro}</div>}
-      {!categorias && !erro && <p>Carregando...</p>}
-      <div className="admin-lista">
-        {categorias?.map(c => (
-          <div key={c.id} className="admin-linha">
+      {erro && <div className="vm-erro" role="alert">{erro}</div>}
+      {!categorias && !erro && <p className="admin-carregando">Carregando…</p>}
+      <ol className="admin-lista lista-ordenada">
+        {categorias?.map((c, i) => (
+          <li key={c.id} className="admin-linha">
+            <div className="admin-ordem">
+              <button type="button" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir ${c.name}`}>↑</button>
+              <button type="button" onClick={() => mover(i, 1)} disabled={i === categorias.length - 1} aria-label={`Descer ${c.name}`}>↓</button>
+            </div>
+            <span className="posicao" aria-hidden="true">{i + 1}</span>
             <img src={c.image} alt="" />
             <div className="admin-linha-info">
-              <strong>{c.name}</strong>
-              <small>/categoria/{c.slug}</small>
+              <strong>
+                {c.name}
+                {populares.has(c.id) && <span className="selo-popular">Em Populares</span>}
+              </strong>
+              <small>
+                {c.quantidadeProdutos === 0
+                  ? 'Sem produtos visíveis · escondida no site'
+                  : `${c.quantidadeProdutos} produto(s)`} · /categoria/{c.slug}
+              </small>
             </div>
             <div className="admin-linha-acoes">
               <button className="vm-btn vm-btn-sec vm-btn-peq" onClick={() => setEditando(c)}>Editar</button>
               <button className="vm-btn vm-btn-perigo vm-btn-peq" onClick={() => excluir(c)}>Excluir</button>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   )
 }
