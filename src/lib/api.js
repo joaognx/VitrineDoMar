@@ -23,8 +23,13 @@ export async function api(caminho, { method = 'GET', body } = {}) {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      // O servidor gratuito pode levar até ~1 minuto para "acordar"; depois disso, desiste.
+      signal: AbortSignal.timeout(75000),
     })
-  } catch {
+  } catch (e) {
+    if (e?.name === 'TimeoutError') {
+      throw new Error('O servidor demorou demais para responder. Tente novamente em instantes.')
+    }
     throw new Error('Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.')
   }
 
