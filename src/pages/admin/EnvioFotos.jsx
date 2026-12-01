@@ -4,7 +4,7 @@ import { enviarImagem } from '../../lib/api.js'
 import { reduzirImagem } from '../../lib/imagem.js'
 
 // Escolher fotos do computador/celular ou arrastar. As fotos são reduzidas antes de subir.
-export default function EnvioFotos({ aoEnviar, multiplo = true, ladoMaximo = 1600, rotulo, compacto = false }) {
+export default function EnvioFotos({ aoEnviar, multiplo = true, ladoMaximo = 1600, rotulo, compacto = false, transparente = false }) {
   const entrada = useRef(null)
   const [enviando, setEnviando] = useState(0)
   const [erro, setErro] = useState('')
@@ -18,7 +18,7 @@ export default function EnvioFotos({ aoEnviar, multiplo = true, ladoMaximo = 160
     setEnviando(lista.length)
     for (const arquivo of lista) {
       try {
-        aoEnviar(await enviarImagem(await reduzirImagem(arquivo, { ladoMaximo })))
+        aoEnviar(await enviarImagem(await reduzirImagem(arquivo, { ladoMaximo, transparente })))
       } catch (e) {
         setErro(`${arquivo.name}: ${e.message}`)
       }

@@ -31,7 +31,7 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Foco */
-  --foco: 0 0 0 2px #fff, 0 0 0 4px #1a365d;
+  --foco: 0 0 0 2px #fff, 0 0 0 4px var(--vm-azul);
 }
 
 @media (max-width: 768px) {
@@ -46,7 +46,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--altura-topo) + 16px);
-  -webkit-tap-highlight-color: rgba(26, 54, 93, 0.12);
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--vm-azul) 12%, transparent);
 }
 
 body {
@@ -69,7 +69,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 /* Foco visível no teclado, sem aparecer ao clicar com o mouse */
 :focus { outline: none; }
 :focus-visible {
-  outline: 2px solid #1a365d;
+  outline: 2px solid var(--vm-azul);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -86,7 +86,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .dot:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;
-  box-shadow: inset 0 0 0 5px #1a365d;
+  box-shadow: inset 0 0 0 5px var(--vm-azul);
 }
 
 /* Link "Pular para o conteúdo" (aparece só ao navegar com Tab) */
@@ -96,7 +96,7 @@ input, select, textarea { font-size: max(16px, 1em); }
   left: 8px;
   z-index: 3000;
   padding: 12px 18px;
-  background: #1a365d;
+  background: var(--vm-azul);
   color: #fff;
   font-weight: 600;
   border-radius: 8px;
@@ -114,7 +114,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 /* ---------- Títulos de seção (mesmo estilo em todo o site) ---------- */
 .tit-nov,
 .titulo-secao {
-  color: #1a365d;
+  color: var(--vm-azul);
   font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -141,7 +141,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .vm-campo input:focus, .vm-campo select:focus, .vm-campo textarea:focus {
   outline: none;
   border-color: var(--vm-azul);
-  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vm-azul) 15%, transparent);
 }
 
 .vm-btn { min-height: 48px; transition: background-color 150ms var(--ease), transform 90ms var(--ease), opacity 150ms var(--ease); }
@@ -150,7 +150,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .vm-aba { min-height: 48px; }
 .vm-tamanho { min-width: 48px; height: 48px; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
 @media (hover: hover) and (pointer: fine) {
-  .vm-tamanho:not(.ativo):hover { border-color: #1a365d; }
+  .vm-tamanho:not(.ativo):hover { border-color: var(--vm-azul); }
 }
 
 /* Sacola, menu e painéis não "vazam" a rolagem para a página */
@@ -165,7 +165,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .contato h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
 .contato-container { gap: var(--esp-12); }
 .contato-info { font-size: 1rem; line-height: 1.6; }
-.contato-info a { color: #154374; }
+.contato-info a { color: var(--vm-azul-medio); }
 .contato-form label { font-weight: 600; font-size: 0.9rem; }
 .contato-form input, .contato-form textarea {
   min-height: 48px;
@@ -175,8 +175,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 }
 .contato-form input:focus, .contato-form textarea:focus {
   outline: none;
-  border-color: #1a365d;
-  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15);
+  border-color: var(--vm-azul);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vm-azul) 15%, transparent);
 }
 .contato-form button { min-height: 48px; padding: 0 var(--esp-6); border-radius: 8px; align-self: flex-start; }
 

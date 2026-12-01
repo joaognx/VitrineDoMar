@@ -44,7 +44,7 @@
 .card-produto .preco {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #1a365d;
+  color: var(--vm-azul);
   font-variant-numeric: tabular-nums;
 }
 
@@ -64,9 +64,9 @@
   min-height: 44px;
   width: 100%;
   padding: 0 var(--esp-3);
-  border: 2px solid #1a365d;
+  border: 2px solid var(--vm-azul);
   border-radius: 8px;
-  background: #1a365d;
+  background: var(--vm-azul);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
@@ -79,7 +79,7 @@
 @media (hover: hover) and (pointer: fine) {
   .link-produto:hover .card-foto img { transform: scale(1.03); }
   .link-produto:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
-  .btn-sacola:hover { background: #0f2440; border-color: #0f2440; }
+  .btn-sacola:hover { background: var(--vm-azul-escuro); border-color: var(--vm-azul-escuro); }
 }
 
 /* Cards da mesma linha com a mesma altura e botões alinhados */
@@ -96,11 +96,11 @@
 .selo-esgotado {
   position: absolute; top: 10px; left: 10px; z-index: 1;
   padding: 4px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92); color: #1a365d;
+  background: rgba(255, 255, 255, 0.92); color: var(--vm-azul);
   font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
 }
 .card-produto.esgotado .card-foto img { opacity: 0.55; filter: grayscale(0.4); }
-.btn-sacola.btn-esgotado { background: #fff; color: #6b7a8c; border-color: #ccd3dc; }
+.btn-sacola.btn-esgotado { background: #fff; color: #6b7a8c; border-color: var(--vm-tom-borda); }
 @media (hover: hover) and (pointer: fine) {
-  .btn-sacola.btn-esgotado:hover { background: #f4f6f9; border-color: #ccd3dc; }
+  .btn-sacola.btn-esgotado:hover { background: var(--vm-tom-4); border-color: var(--vm-tom-borda); }
 }

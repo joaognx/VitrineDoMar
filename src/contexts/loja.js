@@ -14,6 +14,11 @@ export const LOJA_PADRAO = {
   email: 'vitrinedomarbm@gmail.com',
   instagram: 'lojavitrinedomar',
   horario: '',
+  corPrincipal: '#1a365d',
+  corDestaque: '#f4e4b7',
+  logo: '',
+  logoEscuro: '',
+  icone: '',
   recursos: { mercadoPago: false, verificacaoEmail: false },
 }
 

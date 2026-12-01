@@ -2,7 +2,7 @@ import './style.css'
 import { useEffect } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import {
-  LayoutDashboard, ClipboardList, Store, Shirt, Boxes, Truck, Tags, Home, FileText, Settings, Users, ShieldCheck,
+  LayoutDashboard, ClipboardList, Store, Shirt, Boxes, Truck, Tags, Home, FileText, Settings, Users, ShieldCheck, Palette,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/auth.js'
 import AdminResumo from './Resumo.jsx'
@@ -17,6 +17,7 @@ import AdminClientes from './Clientes.jsx'
 import AdminAdmins from './Admins.jsx'
 import AdminLoja from './Loja.jsx'
 import AdminTextos from './Textos.jsx'
+import AdminAparencia from './Aparencia.jsx'
 
 // Menu do painel, em grupos
 const GRUPOS = [
@@ -34,6 +35,7 @@ const GRUPOS = [
   { nome: 'Loja', itens: [
     { id: 'inicio', nome: 'Página inicial', Icone: Home, Componente: AdminPaginaInicial },
     { id: 'textos', nome: 'Textos', Icone: FileText, Componente: AdminTextos },
+    { id: 'aparencia', nome: 'Aparência', Icone: Palette, Componente: AdminAparencia },
     { id: 'loja', nome: 'Dados da loja', Icone: Settings, Componente: AdminLoja },
   ] },
   { nome: 'Pessoas', itens: [

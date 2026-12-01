@@ -8,7 +8,7 @@
 
 .titulo-categoria {
   text-align: center;
-  color: #1a365d;
+  color: var(--vm-azul);
   margin-bottom: var(--esp-8);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -21,7 +21,7 @@
   padding: var(--esp-12) var(--esp-6);
   background-color: #fcf3cf;
   border-radius: 12px;
-  color: #1a365d;
+  color: var(--vm-azul);
   line-height: 1.6;
 }
 .sem-resultados p + p { margin-top: var(--esp-2); color: #4a5a6e; }

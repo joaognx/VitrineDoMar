@@ -1,7 +1,7 @@
 .checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
 .checkout-form { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .checkout-form .vm-subtitulo { margin-top: 0; }
-.checkout-login { background: #f4f7fb; padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; }
+.checkout-login { background: var(--vm-tom-1); padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; }
 .checkout-login a { color: var(--vm-azul); font-weight: 700; }
 
 .opcoes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
@@ -9,7 +9,7 @@
   display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--vm-borda);
   border-radius: 10px; cursor: pointer; transition: border-color 0.2s, background 0.2s;
 }
-.opcao.ativa { border-color: var(--vm-azul); background: #f4f7fb; }
+.opcao.ativa { border-color: var(--vm-azul); background: var(--vm-tom-1); }
 .opcao input { margin-top: 4px; accent-color: var(--vm-azul); width: 18px; height: 18px; flex-shrink: 0; }
 .opcao span { display: flex; flex-direction: column; gap: 3px; }
 .opcao small { color: var(--vm-suave); font-size: 0.86rem; line-height: 1.35; }

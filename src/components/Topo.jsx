@@ -4,6 +4,8 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import Carrinho from "./Carrinho.jsx";
 import { useCarrinho } from "../contexts/carrinho.js";
 import { useAuth } from "../contexts/auth.js";
+import { useLoja } from "../contexts/loja.js";
+import { LOGO_PADRAO } from "../lib/tema.js";
 import { API_URL } from "../config.js";
 
 import "./Topo.css";
@@ -34,6 +36,7 @@ function CampoBusca({ classe, valor, aoMudar, aoBuscar, id }) {
 }
 
 export default function Topo() {
+  const loja = useLoja();
   const [menuAberto, setMenuAberto] = useState(false);
   const [busca, setBusca] = useState("");
   const [categories, setCategories] = useState(null);
@@ -89,14 +92,14 @@ export default function Topo() {
           </div>
 
           <div className="foto">
-            <Link to="/" className="center" onClick={fecharMenu} aria-label="Vitrine do Mar – página inicial">
-              <img src="/logospng.png" alt="Vitrine do Mar" className="logo" width="160" height="80" />
+            <Link to="/" className="center" onClick={fecharMenu} aria-label={`${loja.nome} – página inicial`}>
+              <img src={loja.logo || LOGO_PADRAO} alt={loja.nome} className="logo" width="160" height="80" />
             </Link>
           </div>
 
           <div className="right">
             <button className="carrinho" onClick={alternar} aria-label={rotuloSacola}>
-              <ShoppingBag size={34} color="#1a365d" strokeWidth={1.5} aria-hidden="true" />
+              <ShoppingBag size={34} color="currentColor" strokeWidth={1.5} aria-hidden="true" />
               {quantidadeTotal > 0 && <span className="carrinho-badge" aria-hidden="true">{quantidadeTotal}</span>}
             </button>
 
@@ -106,7 +109,7 @@ export default function Topo() {
               aria-label={usuario ? `Minha conta (${usuario.name})` : "Entrar ou criar conta"}
               title={usuario ? `Olá, ${usuario.name.split(" ")[0]}` : "Entrar"}
             >
-              <CircleUser size={34} color="#1a365d" strokeWidth={1.5} aria-hidden="true" />
+              <CircleUser size={34} color="currentColor" strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
         </div>

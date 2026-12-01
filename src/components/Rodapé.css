@@ -1,6 +1,6 @@
 .rodape {
-  background-color: #f4e4b7;
-  color: #154374;
+  background-color: var(--vm-bege);
+  color: var(--vm-azul-medio);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -14,7 +14,7 @@
 }
 
 .menu-ajuda h2 {
-  color: #154374;
+  color: var(--vm-azul-medio);
   font-size: 1.15rem;
   margin-bottom: var(--esp-3);
 }
@@ -31,7 +31,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  color: #154374;
+  color: var(--vm-azul-medio);
   text-decoration: none;
   font-size: 0.95rem;
   text-underline-offset: 3px;
@@ -41,12 +41,12 @@
 .menu-ajuda a:hover { text-decoration: underline; }
 
 .rodape-legal {
-  border-top: 1px solid rgba(21, 67, 116, 0.2);
+  border-top: 1px solid color-mix(in srgb, var(--vm-azul-medio) 20%, transparent);
   width: min(100% - 2 * var(--gutter), var(--largura-max));
   margin: 0 auto;
   padding: var(--esp-5) 0;
   font-size: 0.85rem;
-  color: #154374;
+  color: var(--vm-azul-medio);
 }
 
 @media (max-width: 768px) {

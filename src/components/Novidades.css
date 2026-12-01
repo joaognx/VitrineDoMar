@@ -23,13 +23,13 @@
   border: 1px solid var(--vm-borda);
   border-radius: 50%;
   background: #fff;
-  color: #1a365d;
+  color: var(--vm-azul);
   font-size: 1rem;
   cursor: pointer;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
-  .seta:hover { background: #f0f4f8; border-color: #1a365d; }
+  .seta:hover { background: var(--vm-tom-2); border-color: var(--vm-azul); }
 }
 
 /* Trilho rolável com "espiada" do próximo card */
@@ -89,7 +89,7 @@
 
 .nov-preco {
   font-weight: 700;
-  color: #1a365d;
+  color: var(--vm-azul);
   font-variant-numeric: tabular-nums;
 }
 

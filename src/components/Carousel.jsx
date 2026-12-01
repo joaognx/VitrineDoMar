@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../config.js";
 import { linkDoSlide } from "../lib/slides.js";
+import { useLoja } from "../contexts/loja.js";
 import "./Carousel.css";
 
 // Mostrado enquanto a loja não cadastra slides no painel.
@@ -10,9 +11,24 @@ const PADRAO = [
   { id: "padrao-2", image: "/logoazul.png", titulo: "Vitrine do Mar" },
 ];
 
+// Com um logo enviado em Aparência: o logo sobre as cores da loja
+function slidesDoLogo(loja) {
+  if (!loja.logo) return PADRAO;
+  const lista = [{ id: "logo-1", logo: loja.logo, fundo: "var(--vm-bege)", titulo: loja.nome }];
+  if (loja.logoEscuro) lista.push({ id: "logo-2", logo: loja.logoEscuro, fundo: "var(--vm-azul-medio)", titulo: loja.nome });
+  return lista;
+}
+
 const INTERVALO = 5000;
 
 function Slide({ slide, ativo }) {
+  if (slide.logo) {
+    return (
+      <div className="carousel-logo" style={{ background: slide.fundo }}>
+        <img src={slide.logo} alt={slide.titulo} draggable={false} />
+      </div>
+    );
+  }
   const imagem = (
     <picture>
       {slide.imageMobile && <source media="(max-width: 768px)" srcSet={slide.imageMobile} />}
@@ -29,14 +45,16 @@ function Slide({ slide, ativo }) {
 }
 
 export default function Carousel() {
-  const [slides, setSlides] = useState(PADRAO);
+  const loja = useLoja();
+  const [cadastrados, setCadastrados] = useState(null);
+  const slides = cadastrados || slidesDoLogo(loja);
   const [ativo, setAtivo] = useState(0);
   const [pausado, setPausado] = useState(false);
 
   useEffect(() => {
     fetch(`${API_URL}/slides`)
       .then((r) => (r.ok ? r.json() : []))
-      .then((lista) => { if (Array.isArray(lista) && lista.length) setSlides(lista); })
+      .then((lista) => { if (Array.isArray(lista) && lista.length) setCadastrados(lista); })
       .catch(() => {});
   }, []);
 

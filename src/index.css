@@ -18,6 +18,17 @@ body{
   --vm-azul: #1a365d;
   --vm-azul-escuro: #0f2440;
   --vm-bege: #f4e4b7;
+  /* Tons derivados da cor principal (recalculados quando a loja escolhe outra cor no painel) */
+  --vm-azul-medio: #154374;
+  --vm-tom-1: #f4f7fb;
+  --vm-tom-2: #f0f4f8;
+  --vm-tom-3: #eef1f5;
+  --vm-tom-4: #f4f6f9;
+  --vm-tom-5: #fafbfc;
+  --vm-tom-borda: #ccd3dc;
+  --vm-tom-6: #d5deea;
+  --vm-tom-7: #eef2f8;
+  --vm-azul-vivo: #1f67b4;
   --vm-borda: #e0e0e0;
   --vm-texto: #333;
   --vm-suave: #666;
@@ -57,7 +68,7 @@ body { width: 100%; overflow-x: hidden; color: var(--vm-texto); }
 .vm-btn:hover { background: var(--vm-azul-escuro); }
 .vm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .vm-btn-sec { background: transparent; color: var(--vm-azul); }
-.vm-btn-sec:hover { background: #f0f4f8; }
+.vm-btn-sec:hover { background: var(--vm-tom-2); }
 .vm-btn-whats { background: #1f8f4e; border-color: #1f8f4e; }
 .vm-btn-whats:hover { background: #17713d; }
 .vm-btn-perigo { background: transparent; color: var(--vm-erro); border-color: var(--vm-erro); }
@@ -82,7 +93,7 @@ body { width: 100%; overflow-x: hidden; color: var(--vm-texto); }
 }
 .vm-tamanho.ativo { background: var(--vm-azul); color: #fff; border-color: var(--vm-azul); }
 
-.vm-status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #eef1f5; color: var(--vm-azul); }
+.vm-status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: var(--vm-tom-3); color: var(--vm-azul); }
 .vm-status.PAGO, .vm-status.ENTREGUE { background: #e7f5ee; color: var(--vm-sucesso); }
 .vm-status.CANCELADO { background: #fdecef; color: var(--vm-erro); }
 .vm-status.ENVIADO, .vm-status.EM_PREPARO { background: #fcf3cf; color: #7a5b00; }

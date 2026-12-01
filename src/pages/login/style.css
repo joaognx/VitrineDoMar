@@ -7,7 +7,7 @@
   border: none; background: none; color: var(--vm-azul); font-weight: 600; font-size: 0.85rem;
   cursor: pointer; padding: 8px 10px; border-radius: 6px; min-height: 36px;
 }
-.campo-senha button:hover { background: #f0f4f8; }
+.campo-senha button:hover { background: var(--vm-tom-2); }
 .link-acao {
   background: none; border: none; padding: 4px 0; color: var(--vm-azul); font-weight: 600;
   text-decoration: underline; cursor: pointer; font-size: 0.92rem;

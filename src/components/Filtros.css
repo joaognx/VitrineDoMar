@@ -35,7 +35,7 @@
 .filtro-grupo label,
 .filtro-grupo legend {
   font-weight: 600;
-  color: #154374;
+  color: var(--vm-azul-medio);
   font-size: 0.85rem;
   padding: 0;
   margin-bottom: var(--esp-2);
@@ -55,7 +55,7 @@
 }
 .controles select { min-width: 160px; }
 .controles select:focus,
-.controles input:focus { border-color: #1a365d; outline: none; box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.15); }
+.controles input:focus { border-color: var(--vm-azul); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--vm-azul) 15%, transparent); }
 
 .filtro-preco-campos { display: flex; align-items: center; gap: var(--esp-2); }
 .filtro-preco-campos input { width: 96px; }
@@ -66,7 +66,7 @@
   padding: 0 var(--esp-2);
   background: none;
   border: none;
-  color: #154374;
+  color: var(--vm-azul-medio);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -79,22 +79,22 @@
   gap: var(--esp-2);
   height: 44px;
   padding: 0 var(--esp-4);
-  border: 1px solid #1a365d;
+  border: 1px solid var(--vm-azul);
   border-radius: 8px;
   background: #fff;
-  color: #1a365d;
+  color: var(--vm-azul);
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
 }
-.filtros-toggle[aria-expanded="true"] { background: #f0f4f8; }
+.filtros-toggle[aria-expanded="true"] { background: var(--vm-tom-2); }
 
 .filtros-contador {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #1a365d;
+  background: var(--vm-azul);
   color: #fff;
   font-size: 0.75rem;
   display: inline-flex;

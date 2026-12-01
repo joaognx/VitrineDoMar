@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import { API_URL } from './config.js'
 import { acompanharFetch } from './lib/carregando.js'
+import { aplicarTemaGuardado } from './lib/tema.js'
 import BarraCarregando from './components/BarraCarregando.jsx'
 
 // Toda busca à API da loja acende a barrinha de carregamento do topo
@@ -61,6 +62,9 @@ const router = createBrowserRouter([
     ],
   },
 ])
+
+// Cores da loja guardadas da última visita (antes de desenhar a página)
+aplicarTemaGuardado()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

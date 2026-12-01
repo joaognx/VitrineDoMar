@@ -6,7 +6,7 @@
   min-height: 220px;
   margin: 0 auto;
   overflow: hidden;
-  background: #f6f1e4;
+  background: var(--vm-fundo-carrossel, #f6f1e4);
 }
 
 .carousel-trilho {
@@ -21,6 +21,8 @@
 .carousel-slide { flex: 0 0 100%; height: 100%; }
 .carousel-slide a, .carousel-slide picture { display: block; width: 100%; height: 100%; }
 .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
+.carousel-logo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 6% 10%; }
+.carousel-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 
 .carousel-seta {
   position: absolute;
@@ -34,7 +36,7 @@
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.85);
-  color: #1a365d;
+  color: var(--vm-azul);
   font-size: 1.1rem;
   cursor: pointer;
   z-index: 10;

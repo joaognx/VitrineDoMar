@@ -1,6 +1,7 @@
 // Reduz a foto no próprio navegador antes de enviar: no máximo 1600px no lado maior,
 // em WebP (ou JPEG se o navegador não gerar WebP). Uma foto de celular de 4 MB vira ~150–300 KB.
-export async function reduzirImagem(arquivo, { ladoMaximo = 1600, qualidade = 0.82 } = {}) {
+// `transparente`: mantém o fundo transparente (logos em PNG).
+export async function reduzirImagem(arquivo, { ladoMaximo = 1600, qualidade = 0.82, transparente = false } = {}) {
   if (!arquivo.type.startsWith('image/')) throw new Error('Escolha um arquivo de imagem (JPG, PNG ou WebP).')
 
   const bitmap = await carregar(arquivo)
@@ -12,13 +13,15 @@ export async function reduzirImagem(arquivo, { ladoMaximo = 1600, qualidade = 0.
   canvas.width = largura
   canvas.height = altura
   const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#fff' // PNG transparente fica com fundo branco
-  ctx.fillRect(0, 0, largura, altura)
+  if (!transparente) {
+    ctx.fillStyle = '#fff' // PNG transparente fica com fundo branco
+    ctx.fillRect(0, 0, largura, altura)
+  }
   ctx.drawImage(bitmap, 0, 0, largura, altura)
   bitmap.close?.()
 
   let blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', qualidade))
-  if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', qualidade))
+  if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => canvas.toBlob(r, transparente ? 'image/png' : 'image/jpeg', qualidade))
   if (!blob) throw new Error('Não foi possível processar essa imagem.')
   return blob
 }

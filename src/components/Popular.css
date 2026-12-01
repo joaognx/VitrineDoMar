@@ -64,7 +64,7 @@
   min-height: 40px;
   padding: 0 var(--esp-4);
   background: #fff;
-  color: #154374;
+  color: var(--vm-azul-medio);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -75,7 +75,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .popular-card:hover img { transform: scale(1.03); }
-  .popular-card:hover .btn-ver-mais { background: #154374; color: #fff; }
+  .popular-card:hover .btn-ver-mais { background: var(--vm-azul-medio); color: #fff; }
 }
 
 @media (max-width: 976px) {
